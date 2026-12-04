@@ -40,6 +40,26 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/admin", request.url));
   }
 
+  // Global Read-Only Write Lock when DB is offline / ERP_READONLY=true (e.g. Vercel static viewer)
+  const isReadOnlyMode =
+    process.env.ERP_READONLY === "true" || !process.env.DATABASE_URL;
+  if (
+    isReadOnlyMode &&
+    path.startsWith("/api/admin/") &&
+    path !== "/api/admin/login" &&
+    path !== "/api/admin/db-status" &&
+    ["POST", "PUT", "PATCH", "DELETE"].includes(request.method.toUpperCase())
+  ) {
+    return NextResponse.json(
+      {
+        code: "ERP_READ_ONLY",
+        error:
+          "🔒 Hệ thống đang ở chế độ CHỈ XEM (DB nội bộ đang tắt). Không thể thêm/sửa/xóa cho đến khi bật lại máy chủ DB!",
+      },
+      { status: 423 }
+    );
+  }
+
   if (path.startsWith("/admin")) {
     const session = request.cookies.get("session")?.value;
 

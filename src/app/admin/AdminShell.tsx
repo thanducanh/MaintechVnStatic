@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { SettingsDropdown } from "./SettingsDropdown";
 import GlobalAlertBell from "./GlobalAlertBell";
+import DbStatusMonitor from "./DbStatusMonitor";
 
 export interface CurrentAdminUser {
   username: string;
@@ -566,7 +567,17 @@ export default function AdminShell({
         </header>
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-5 pb-20 md:pb-5">
-          <div className="mx-auto w-full max-w-[1600px]">{children}</div>
+          <div className="mx-auto w-full max-w-[1600px]">
+            <DbStatusMonitor
+              isExecutive={
+                !currentUser ||
+                currentUser.username === "admin" ||
+                currentUser.role === "SUPER_ADMIN" ||
+                currentUser.role === "MANAGER"
+              }
+            />
+            {children}
+          </div>
         </main>
 
         {/* Mobile Bottom Navigation Bar */}
