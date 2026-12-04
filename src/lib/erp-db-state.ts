@@ -1,74 +1,53 @@
 // 📍 File: src/lib/erp-db-state.ts
-// Quản lý trạng thái DB nội bộ (LIVE / SHUTTING_DOWN / READ_ONLY) và xuất bản chụp tĩnh an toàn
+// Tự động theo dõi lịch bật/tắt DB trên server (Tắt 01:00 sáng — Bật 08:00 sáng GMT+7) + ping thực tế PostgreSQL
 
 import { prisma } from "@/lib/prisma";
-import fs from "fs/promises";
-import path from "path";
 
 export type DbMode = "LIVE" | "SHUTTING_DOWN" | "READ_ONLY";
 
-interface ShutdownNoticeState {
-  shuttingDown: boolean;
-  message: string;
-  announcedAt: string | null;
-  announcedBy: string | null;
-}
-
-const globalForDbState = globalThis as unknown as {
-  __maintechShutdownNotice?: ShutdownNoticeState;
-};
-
-function getShutdownState(): ShutdownNoticeState {
-  if (!globalForDbState.__maintechShutdownNotice) {
-    globalForDbState.__maintechShutdownNotice = {
-      shuttingDown: false,
-      message: "",
-      announcedAt: null,
-      announcedBy: null,
-    };
-  }
-  return globalForDbState.__maintechShutdownNotice;
-}
-
-export function setShutdownNotice(
-  shuttingDown: boolean,
-  actor: string,
-  customMessage?: string
-) {
-  globalForDbState.__maintechShutdownNotice = {
-    shuttingDown,
-    message: shuttingDown
-      ? customMessage?.trim() ||
-        "Máy chủ DB nội bộ chuẩn bị tắt. Vui lòng lưu công việc đang làm — sau khi tắt, ERP sẽ chuyển sang chế độ CHỈ XEM (Read-Only)."
-      : "",
-    announcedAt: shuttingDown ? new Date().toISOString() : null,
-    announcedBy: shuttingDown ? actor : null,
-  };
-  return globalForDbState.__maintechShutdownNotice;
+function getVietnamClock() {
+  const now = new Date();
+  // Convert to UTC+7 (Asia/Ho_Chi_Minh) deterministically regardless of server timezone
+  const vnMs = now.getTime() + 7 * 60 * 60 * 1000;
+  const vnDate = new Date(vnMs);
+  const hour = vnDate.getUTCHours();
+  const minute = vnDate.getUTCMinutes();
+  const totalMinutes = hour * 60 + minute;
+  return { hour, minute, totalMinutes };
 }
 
 export async function checkDbHealth(): Promise<{
   online: boolean;
   mode: DbMode;
   readOnlyForced: boolean;
-  shuttingDown: boolean;
-  shutdownMessage: string;
-  announcedAt: string | null;
+  minutesUntilShutdown: number | null;
+  scheduleLabel: string;
+  message: string;
   checkedAt: string;
 }> {
   const checkedAt = new Date().toISOString();
+  const { totalMinutes } = getVietnamClock();
+  const scheduleLabel = "08:00 – 01:00 (GMT+7)";
+
+  // Cảnh báo tự động 30 phút trước giờ tắt 01:00 sáng (từ 00:30 đến 00:59)
+  const isPreShutdownWindow = totalMinutes >= 30 && totalMinutes < 60;
+  const minutesUntilShutdown = isPreShutdownWindow ? 60 - totalMinutes : null;
+
+  // Khung giờ nghỉ định kỳ của DB: 01:00 -> 08:00 sáng
+  const isScheduledOffWindow = totalMinutes >= 60 && totalMinutes < 8 * 60;
+
   const readOnlyForced =
     process.env.ERP_READONLY === "true" || !process.env.DATABASE_URL;
-  const notice = getShutdownState();
 
   if (readOnlyForced) {
     return {
       online: false,
       mode: "READ_ONLY",
       readOnlyForced: true,
-      shuttingDown: false,
-      shutdownMessage: "",
-      announcedAt: null,
+      minutesUntilShutdown: null,
+      scheduleLabel,
+      message:
+        "Máy chủ DB nội bộ đang nghỉ (lịch tự tắt 01:00 – bật 08:00 sáng). Đang ở chế độ CHỈ XEM, không cho phép chỉnh sửa.",
       checkedAt,
     };
   }
@@ -81,13 +60,26 @@ export async function checkDbHealth(): Promise<{
       ),
     ]);
 
+    if (isPreShutdownWindow) {
+      return {
+        online: true,
+        mode: "SHUTTING_DOWN",
+        readOnlyForced: false,
+        minutesUntilShutdown,
+        scheduleLabel,
+        message: `Máy chủ DB sẽ tự động TẮT lúc 01:00 sáng (còn khoảng ${minutesUntilShutdown} phút). Vui lòng lưu công việc đang làm — sau 01:00 hệ thống sẽ chuyển sang chế độ CHỈ XEM đến 08:00 sáng!`,
+        checkedAt,
+      };
+    }
+
     return {
       online: true,
-      mode: notice.shuttingDown ? "SHUTTING_DOWN" : "LIVE",
+      mode: "LIVE",
       readOnlyForced: false,
-      shuttingDown: notice.shuttingDown,
-      shutdownMessage: notice.message,
-      announcedAt: notice.announcedAt,
+      minutesUntilShutdown: null,
+      scheduleLabel,
+      message:
+        "DB nội bộ đã BẬT (hoạt động 08:00 – 01:00 sáng) — Đã mở khóa toàn quyền thêm, sửa, duyệt & tương tác.",
       checkedAt,
     };
   } catch {
@@ -95,67 +87,12 @@ export async function checkDbHealth(): Promise<{
       online: false,
       mode: "READ_ONLY",
       readOnlyForced: false,
-      shuttingDown: false,
-      shutdownMessage: "",
-      announcedAt: null,
+      minutesUntilShutdown: null,
+      scheduleLabel,
+      message: isScheduledOffWindow
+        ? "Máy chủ DB đang TẮT theo lịch (01:00 – 08:00 sáng). Hiện chỉ được XEM dữ liệu, tự động mở khóa chỉnh sửa lúc 08:00 sáng!"
+        : "Máy chủ DB nội bộ hiện đang TẮT. Hệ thống tạm chuyển sang chế độ CHỈ XEM cho đến khi DB bật lại!",
       checkedAt,
     };
   }
-}
-
-export async function exportReadOnlySnapshot(): Promise<{
-  exportedAt: string;
-  counts: {
-    customers: number;
-    contracts: number;
-    finances: number;
-    documents: number;
-    staff: number;
-  };
-}> {
-  const [customers, contracts, finances, documents, staff] = await Promise.all([
-    prisma.customer.findMany({ orderBy: { createdAt: "desc" } }),
-    prisma.contract.findMany({
-      include: { customer: { select: { id: true, companyName: true, code: true } } },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.financeRecord.findMany({ orderBy: { createdAt: "desc" } }),
-    prisma.companyDocument.findMany({
-      where: { category: { notIn: ["THUNG_RAC_ERP"] } },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.staff.findMany({
-      include: { certificates: true },
-      orderBy: [{ displayOrder: "asc" }, { id: "asc" }],
-    }),
-  ]);
-
-  const exportedAt = new Date().toISOString();
-  const payload = {
-    exportedAt,
-    mode: "READ_ONLY_SNAPSHOT",
-    customers,
-    contracts,
-    finances,
-    documents,
-    staff,
-  };
-
-  try {
-    const outPath = path.join(process.cwd(), "src", "data", "erp-readonly-snapshot.json");
-    await fs.writeFile(outPath, JSON.stringify(payload, null, 2), "utf8");
-  } catch (err) {
-    console.warn("Could not write static snapshot file (read-only filesystem):", err);
-  }
-
-  return {
-    exportedAt,
-    counts: {
-      customers: customers.length,
-      contracts: contracts.length,
-      finances: finances.length,
-      documents: documents.length,
-      staff: staff.length,
-    },
-  };
 }
