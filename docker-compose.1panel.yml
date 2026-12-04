@@ -1,0 +1,14 @@
+services:
+  maintech-admin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: maintech-admin-erp
+    restart: always
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - APP_MODE=admin
+      - PORT=3002

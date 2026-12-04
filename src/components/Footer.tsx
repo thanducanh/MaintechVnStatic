@@ -1,15 +1,45 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { Mail, Phone, MessageCircle, Twitter } from "lucide-react";
+import { Mail, Phone, MessageCircle, Twitter, Loader2 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import toast from "react-hot-toast";
 
 export default function Footer({ config, contactData }: { config?: any; contactData?: any }) {
     const { language } = useLanguage();
     const isVN = language === "VN";
+    const [newsletterEmail, setNewsletterEmail] = useState("");
+    const [subscribing, setSubscribing] = useState(false);
+
+    const handleSubscribe = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const email = newsletterEmail.trim();
+        if (!email) return;
+        setSubscribing(true);
+        try {
+            const res = await fetch("/api/newsletter", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                toast.error(data.error || (isVN ? "Đăng ký thất bại!" : "Subscription failed!"));
+                return;
+            }
+            toast.success(isVN ? "Đăng ký nhận tin thành công!" : "Subscribed successfully!");
+            setNewsletterEmail("");
+        } catch {
+            toast.error(isVN ? "Lỗi kết nối, vui lòng thử lại!" : "Connection error, please try again!");
+        } finally {
+            setSubscribing(false);
+        }
+    };
+
     const footer = config?.footer || {};
-    const phone = footer.phone || contactData?.phone || "+84 918 458 399";
-    const email = footer.email || contactData?.email || "maintechvietnam@gmail.com";
+    const phone = footer.phone || contactData?.contact?.hotline || contactData?.phone || "+84 918 458 399";
+    const email = footer.email || contactData?.contact?.email || contactData?.email || "maintechvietnam@gmail.com";
 
     const zaloValue = typeof footer.zalo === "string" ? footer.zalo.trim() : "";
     const zaloNumber = footer.zalo || "84918458399";
@@ -27,11 +57,9 @@ export default function Footer({ config, contactData }: { config?: any; contactD
             : `tel:${cleanWaNumber}`;
 
     const twitterValue = typeof footer.twitter === "string" ? footer.twitter.trim() : "";
-    const twitterHref = /^https?:\/\//i.test(twitterValue)
-        ? twitterValue
-        : `https://twitter.com/${twitterValue || "maintech"}`;
-
-
+    const twitterHref = twitterValue
+        ? (/^https?:\/\//i.test(twitterValue) ? twitterValue : `https://x.com/${twitterValue}`)
+        : "";
 
     const services = isVN ? ["Bảo trì cẩu trục", "Lắp đặt máy móc F&B", "Hệ thống điện điều khiển", "Cung cấp phụ tùng"] : ["Crane maintenance", "F&B machinery installation", "Electrical control systems", "Spare parts supply"];
     const navigation = [
@@ -43,7 +71,7 @@ export default function Footer({ config, contactData }: { config?: any; contactD
     const socials = [
         { label: "Zalo", href: zaloHref, external: true, content: <span className="text-base font-black">Z</span> },
         { label: "WhatsApp", href: whatsappHref, external: !whatsappHref.startsWith("tel:"), content: <MessageCircle size={21} /> },
-        { label: "X", href: twitterHref, external: true, content: <Twitter size={21} /> },
+        ...(twitterHref ? [{ label: "X", href: twitterHref, external: true, content: <Twitter size={21} /> }] : []),
     ];
 
     return (
@@ -71,7 +99,7 @@ export default function Footer({ config, contactData }: { config?: any; contactD
                     <div>
                         <h4 className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-white">Newsletter</h4>
                         <p className="mb-5 text-sm leading-6 text-slate-400">{isVN ? "Đăng ký để nhận thông tin kỹ thuật mới nhất từ Maintech." : "Subscribe for the latest industrial updates from Maintech."}</p>
-                        <form className="flex w-full border border-slate-700"><input type="email" required placeholder={isVN ? "Email của bạn" : "Your email"} className="min-w-0 flex-1 bg-[#0a0f1d] px-3 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-[#C8102E]" /><button type="submit" aria-label="Subscribe" className="bg-[#C8102E] px-4 text-lg font-bold text-white transition-colors hover:bg-[#A00D25]">→</button></form>
+                        <form onSubmit={handleSubscribe} className="flex w-full border border-slate-700"><input type="email" required value={newsletterEmail} onChange={(e) => setNewsletterEmail(e.target.value)} placeholder={isVN ? "Email của bạn" : "Your email"} className="min-w-0 flex-1 bg-[#0a0f1d] px-3 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-[#C8102E]" /><button type="submit" disabled={subscribing} aria-label="Subscribe" className="bg-[#C8102E] px-4 text-lg font-bold text-white transition-colors hover:bg-[#A00D25] disabled:opacity-60 flex items-center justify-center">{subscribing ? <Loader2 size={18} className="animate-spin" /> : "→"}</button></form>
                         <div className="mt-7 space-y-4"><a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-3 text-sm text-slate-300 transition-colors hover:text-[#C8102E]"><Phone size={18} className="text-[#C8102E]" />{phone}</a><a href={`mailto:${email}`} className="flex items-center gap-3 break-all text-sm text-slate-300 transition-colors hover:text-[#C8102E]"><Mail size={18} className="shrink-0 text-[#C8102E]" />{email}</a></div>
                     </div>
                 </div>

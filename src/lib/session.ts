@@ -1,6 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 
-const secretKey = "maintech-secret-key-123456";
+const secretKey = process.env.JWT_SECRET || "maintech-dev-fallback-secret-change-me";
 const key = new TextEncoder().encode(secretKey);
 
 export async function encrypt(payload: any, expiresIn: string = "24h") {

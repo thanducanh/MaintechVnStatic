@@ -33,5 +33,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }))
 
-  return [...staticRoutes, ...articleRoutes, ...serviceRoutes]
+  const productRoutes = products.map((product) => ({
+    url: `${baseUrl}/products/${product.slug || product.id}`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly' as const,
+    priority: 0.7,
+  }))
+
+  return [...staticRoutes, ...articleRoutes, ...serviceRoutes, ...productRoutes]
 }

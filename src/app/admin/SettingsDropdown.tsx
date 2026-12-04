@@ -29,6 +29,13 @@ export function SettingsDropdown() {
   }, []);
 
   async function handlePasswordSubmit(formData: FormData) {
+    const newPassword = String(formData.get("newPassword") || "");
+    const confirmPassword = String(formData.get("confirmPassword") || "");
+    if (newPassword !== confirmPassword) {
+      toast.error("Mật khẩu xác nhận không khớp!");
+      return;
+    }
+
     setLoading(true);
     const res = await changePassword(formData);
     setLoading(false);
@@ -137,6 +144,18 @@ export function SettingsDropdown() {
                     name="newPassword"
                     required
                     minLength={6}
+                    placeholder="Ít nhất 6 ký tự"
+                    className="w-full px-3 py-2 border rounded-md outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Xác nhận mật khẩu mới</label>
+                  <input 
+                    type="password" 
+                    name="confirmPassword"
+                    required
+                    minLength={6}
+                    placeholder="Nhập lại mật khẩu mới"
                     className="w-full px-3 py-2 border rounded-md outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>

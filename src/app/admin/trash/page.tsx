@@ -1,108 +1,134 @@
 import { getSession } from "@/actions/auth";
+import { cleanupTrash } from "@/actions/contact";
 import { prisma } from "@/lib/prisma";
+import { cleanupExpiredErpTrash, ERP_TRASH_CATEGORY } from "@/lib/erp-trash";
 import { redirect } from "next/navigation";
-import { Globe, ArrowLeft, AlertCircle } from "lucide-react";
+import { AlertCircle, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { MessageRow } from "../MessageRow";
-import { SettingsDropdown } from "../SettingsDropdown";
-import { NotificationBell } from "../NotificationBell";
+import ErpTrashClient, { ErpTrashItemDTO } from "./ErpTrashClient";
 
-export default async function TrashPage() {
+export const dynamic = "force-dynamic";
+
+export default async function TrashPage(props: {
+  searchParams?: Promise<{ tab?: string }>;
+}) {
   const session = await getSession();
   if (!session) redirect("/admin/login");
 
-  const [deletedMessages, pendingMessages] = await Promise.all([
+  const searchParams = props.searchParams ? await props.searchParams : {};
+  const rawTab = String(searchParams.tab || "").toUpperCase();
+  const initialFilter: "ALL" | "DOCUMENT" | "FINANCE" | "CRM_CONTRACT" =
+    rawTab === "DOCUMENT" || rawTab === "FINANCE" || rawTab === "CRM_CONTRACT" ? rawTab : "ALL";
+  const backHref =
+    rawTab === "FINANCE"
+      ? "/admin/finance"
+      : rawTab === "DOCUMENT"
+      ? "/admin/documents"
+      : rawTab === "CRM_CONTRACT"
+      ? "/admin/crm"
+      : "/admin/messages";
+  const backLabel =
+    rawTab === "FINANCE"
+      ? "Quay lại Tài chính"
+      : rawTab === "DOCUMENT"
+      ? "Quay lại Giấy tờ & HĐ"
+      : rawTab === "CRM_CONTRACT"
+      ? "Quay lại Khách hàng & HĐ"
+      : "Quay lại Tin nhắn";
+
+  // Auto-purge items older than 30 days in Trash
+  await Promise.all([cleanupTrash(), cleanupExpiredErpTrash()]);
+
+  const [deletedMessages, erpTrashRaw] = await Promise.all([
     // @ts-ignore
     prisma.contactMessage.findMany({
       where: { deletedAt: { not: null } },
-      orderBy: { deletedAt: 'desc' },
-      take: 50
+      orderBy: { deletedAt: "desc" },
+      take: 50,
     }),
-    // @ts-ignore
-    prisma.contactMessage.findMany({
-      where: { deletedAt: null, status: { not: "Đã xử lý" } },
-      orderBy: { createdAt: 'desc' }
-    })
+    prisma.companyDocument.findMany({
+      where: { category: ERP_TRASH_CATEGORY },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    }),
   ]);
 
+  const erpTrashItems: ErpTrashItemDTO[] = erpTrashRaw.map((row) => {
+    let meta: any = {};
+    try {
+      meta = JSON.parse(row.notes || "{}");
+    } catch {}
+    const entityType =
+      meta.entityType === "FINANCE" || meta.entityType === "CRM_CONTRACT"
+        ? meta.entityType
+        : "DOCUMENT";
+    return {
+      id: row.id,
+      entityType,
+      title: row.title,
+      summary: String(meta.summary || ""),
+      deletedBy: String(meta.deletedBy || row.createdBy || "admin"),
+      deletedAt: String(meta.deletedAt || row.createdAt.toISOString()),
+    };
+  });
+
   return (
-    <div className="flex h-screen flex-col bg-slate-50">
-      {/* Header */}
-      <header className="flex h-16 shrink-0 items-center justify-between border-b bg-white px-6 shadow-sm">
-        <Link href="/admin" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-          <div className="relative h-8 w-8 shrink-0">
-            <img src="/images/site-logo-maintech.png" alt="Logo" className="h-full w-full object-contain" />
-          </div>
-          <div className="hidden sm:flex items-baseline select-none text-lg font-bold tracking-tight md:text-xl">
-            <span className="text-[#C8102E]">MAIN</span>
-            <span className="text-[#00A3FF]">TECH</span>
-            <span className="ml-1 text-slate-900">VIETNAM</span>
-          </div>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link
+          href={backHref}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs"
+        >
+          <ArrowLeft size={14} /> {backLabel}
         </Link>
-        <div className="flex items-center gap-4">
-          <Link 
-            href="/" 
-            className="flex items-center gap-2 rounded-md bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-100 transition-colors whitespace-nowrap"
-            title="Quay lại trang web"
-          >
-            <Globe size={16} /> <span className="hidden md:inline">Quay lại web</span>
-          </Link>
-          <span className="hidden lg:inline text-sm font-medium text-slate-600 whitespace-nowrap">Xin chào, Admin</span>
-          <NotificationBell messages={pendingMessages} />
-          <SettingsDropdown />
+      </div>
+
+      <div className="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-xl flex items-start gap-3">
+        <AlertCircle className="shrink-0 mt-0.5" size={18} />
+        <p className="text-xs sm:text-sm">
+          Mọi <strong>Hợp đồng, Giấy tờ, Phiếu Thu – Chi và Tin nhắn</strong> đã xóa sẽ được giữ trong Thùng rác{" "}
+          <strong>30 ngày</strong> để bạn có thể xem và khôi phục lại. Sau 30 ngày không tương tác, hệ thống sẽ tự động xóa vĩnh viễn.
+        </p>
+      </div>
+
+      {/* Unified ERP Trash: Contracts, Documents & Finance */}
+      <ErpTrashClient initialItems={erpTrashItems} initialFilter={initialFilter} />
+
+      {/* Deleted Contact Messages */}
+      <div className="rounded-xl border border-slate-200/80 bg-white shadow-2xs overflow-hidden">
+        <div className="border-b px-5 py-3.5 bg-white">
+          <h2 className="text-sm sm:text-base font-bold text-slate-800">
+            Tin nhắn liên hệ đã xóa ({deletedMessages.length})
+          </h2>
         </div>
-      </header>
-
-      <main className="flex-1 overflow-y-auto p-6">
-        <div className="mx-auto max-w-6xl space-y-6">
-          
-          <div className="flex items-center justify-between">
-            <Link 
-              href="/admin" 
-              className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors bg-white px-4 py-2 rounded-lg border shadow-sm hover:shadow"
-            >
-              <ArrowLeft size={16} /> Quay lại danh sách
-            </Link>
-          </div>
-          
-          <div className="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-lg flex items-start gap-3">
-            <AlertCircle className="shrink-0 mt-0.5" size={20} />
-            <p className="text-sm">
-              Tin nhắn trong thùng rác sẽ tự động bị xóa vĩnh viễn sau 30 ngày kể từ ngày chuyển vào đây. 
-              Bạn có thể hoàn tác hoặc xóa vĩnh viễn ngay bây giờ.
-            </p>
-          </div>
-
-          <div className="rounded-xl border bg-white shadow-sm overflow-hidden">
-            <div className="border-b px-6 py-4 bg-white">
-              <h2 className="text-lg font-semibold text-slate-800">Tin nhắn đã xóa</h2>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 text-slate-600">
-                  <tr>
-                    <th className="px-6 py-3 font-medium">Khách hàng</th>
-                    <th className="px-6 py-3 font-medium">SĐT / Email</th>
-                    <th className="px-6 py-3 font-medium">Nội dung</th>
-                    <th className="px-6 py-3 font-medium">Ngày xóa</th>
-                    <th className="px-6 py-3 font-medium w-24 text-center">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {deletedMessages.length === 0 ? (
-                    <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-500">Thùng rác trống</td></tr>
-                  ) : (
-                    deletedMessages.map((msg: any) => (
-                      <MessageRow key={msg.id} msg={msg} isTrash={true} />
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="px-5 py-3 font-semibold">Khách hàng</th>
+                <th className="px-5 py-3 font-semibold">SĐT / Email</th>
+                <th className="px-5 py-3 font-semibold">Nội dung</th>
+                <th className="px-5 py-3 font-semibold">Ngày xóa</th>
+                <th className="px-5 py-3 font-semibold w-24 text-center">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {deletedMessages.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-10 text-center text-slate-400">
+                    Không có tin nhắn nào trong thùng rác
+                  </td>
+                </tr>
+              ) : (
+                deletedMessages.map((msg: any) => (
+                  <MessageRow key={msg.id} msg={msg} isTrash={true} />
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

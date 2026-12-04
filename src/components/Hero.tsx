@@ -2,7 +2,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight, ChevronDown, Cpu, Wrench, Package, Globe, Play, Pause } from "lucide-react";
+import { ArrowRight, ChevronDown, Cpu, Wrench, Package, Globe, Play, Pause, FileDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -123,7 +123,7 @@ export default function Hero({ config }: { config?: any }) {
                                 muted
                                 loop
                                 playsInline
-                                preload="auto"
+                                preload="metadata"
                                 onError={() => setVideoError(true)}
                                 onPlay={() => setIsPlaying(true)}
                                 onPause={() => setIsPlaying(false)}
@@ -143,11 +143,8 @@ export default function Hero({ config }: { config?: any }) {
                             </motion.div>
                         </AnimatePresence>
                     ) : bgImageToUse ? (
-                        <motion.div
+                        <div
                             key="banner"
-                            initial={{ opacity: 0, scale: 1.1 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ duration: 2.5, ease: [0.16, 1, 0.3, 1] }}
                             className="absolute inset-0"
                         >
                             <Image
@@ -157,6 +154,7 @@ export default function Hero({ config }: { config?: any }) {
                                 priority
                                 loading="eager"
                                 sizes="100vw"
+                                quality={80}
                                 className="object-cover"
                             />
                             {/* Premium overlay matching requested rgba(3, 13, 29, 0.62) */}
@@ -164,7 +162,7 @@ export default function Hero({ config }: { config?: any }) {
                                 className="absolute inset-0 transition-all duration-500 z-10 pointer-events-none" 
                                 style={{ background: `rgba(3, 13, 29, ${overlayOpacity})` }}
                             />
-                        </motion.div>
+                        </div>
                     ) : (
                         <div className="absolute inset-0 bg-slate-900" />
                     )}
@@ -194,7 +192,7 @@ export default function Hero({ config }: { config?: any }) {
 
                     {/* Headline */}
                     <div className="relative mb-10">
-                        <h1 className="text-[26px] md:text-[38px] lg:text-[46px] xl:text-[54px] font-black text-white leading-[1.02] tracking-[-0.03em] max-w-5xl [text-shadow:_0_2px_4px_rgba(0,0,0,0.15)]">
+                        <h1 className="text-[26px] md:text-[38px] lg:text-[46px] xl:text-[54px] font-black text-white leading-[1.06] tracking-[-0.03em] max-w-5xl [text-shadow:_0_4px_24px_rgba(0,0,0,0.65)]">
                             {safeTitle1.split(" ").map((word: string, i: number) => (
                                 <motion.span
                                     key={i}
@@ -209,7 +207,7 @@ export default function Hero({ config }: { config?: any }) {
                             {safeTitle2 && (
                                 <>
                                     <br />
-                                    <span className="text-[#C8102E] block mt-2 font-black">
+                                    <span className="text-[#ff2a4b] block mt-2 font-black [text-shadow:_0_4px_24px_rgba(0,0,0,0.75)]">
                                         {safeTitle2.split(" ").map((word: string, i: number) => (
                                             <motion.span
                                                 key={i}
@@ -240,12 +238,12 @@ export default function Hero({ config }: { config?: any }) {
                     )}
 
                     {/* CTAs */}
-                    <div className="flex flex-wrap justify-center gap-5">
+                    <div className="flex flex-wrap justify-center gap-4">
                         {btn1Text && (
                             btn1Link ? (
                                 <Link
                                     href={btn1Link}
-                                    className="flex items-center gap-3 rounded-md bg-[#C8102E] px-8 py-4 text-sm font-semibold tracking-wide text-white transition-all duration-300 hover:bg-[#A00D25] group"
+                                    className="flex items-center gap-3 rounded-md bg-[#C8102E] px-7 py-4 text-sm font-semibold tracking-wide text-white shadow-lg shadow-[#C8102E]/30 transition-all duration-300 hover:bg-[#A00D25] group"
                                 >
                                     {btn1Text}
                                     <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
@@ -253,7 +251,7 @@ export default function Hero({ config }: { config?: any }) {
                             ) : (
                                 <button
                                     onClick={() => setIsExplorerOpen(true)}
-                                    className="bg-[#C8102E] hover:bg-[#b00e28] text-white px-8 py-4 rounded-sm font-semibold text-sm tracking-wide transition-all duration-300 flex items-center gap-3 group"
+                                    className="bg-[#C8102E] hover:bg-[#b00e28] text-white px-7 py-4 rounded-md font-semibold text-sm tracking-wide transition-all duration-300 flex items-center gap-3 group"
                                 >
                                     {btn1Text}
                                     <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
@@ -261,10 +259,18 @@ export default function Hero({ config }: { config?: any }) {
                             )
                         )}
 
+                        <Link
+                            href="/profile"
+                            className="flex items-center gap-2.5 rounded-md border border-sky-400/50 bg-sky-500/15 px-7 py-4 text-sm font-bold tracking-wide text-white backdrop-blur-md transition-all duration-300 hover:border-sky-300 hover:bg-sky-500 hover:text-white"
+                        >
+                            <FileDown size={18} />
+                            <span>{isVN ? "HỒ SƠ NĂNG LỰC (PDF)" : "COMPANY PROFILE (PDF)"}</span>
+                        </Link>
+
                         {btn2Text && (
                             <Link
                                 href={btn2Link}
-                                className="bg-white/10 hover:bg-white text-white hover:text-slate-900 border border-white/10 backdrop-blur-md px-8 py-4 rounded-sm font-semibold text-sm tracking-wide transition-all duration-300 flex items-center gap-3"
+                                className="bg-white/10 hover:bg-white text-white hover:text-slate-900 border border-white/15 backdrop-blur-md px-7 py-4 rounded-md font-semibold text-sm tracking-wide transition-all duration-300 flex items-center gap-3"
                             >
                                 {btn2Text}
                             </Link>

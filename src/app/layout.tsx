@@ -13,7 +13,7 @@ import RouteLoadingOverlay from "@/components/RouteLoadingOverlay";
 
 const mainFont = Montserrat({
     subsets: ["vietnamese", "latin"],
-    weight: ["400", "500", "600", "700", "800", "900"],
+    weight: ["400", "600", "700", "800"],
     variable: "--font-montserrat",
     display: "swap",
     preload: true,
@@ -21,7 +21,7 @@ const mainFont = Montserrat({
 
 const interFont = Inter({
     subsets: ["latin"],
-    weight: ["400", "700", "900"],
+    weight: ["400", "700"],
     variable: "--font-inter",
     display: "swap",
 });
@@ -88,11 +88,11 @@ export const metadata: Metadata = {
         },
     },
     icons: {
-        icon: "/favicon.ico",
-        shortcut: "/favicon.ico",
-        apple: "/icons/icon-192x192.png",
+        icon: "/icons/icon-192.png",
+        shortcut: "/icons/icon-192.png",
+        apple: "/icons/icon-192.png",
     },
-    manifest: "/manifest.json",
+    manifest: "/manifest.webmanifest",
     appleWebApp: {
         capable: true,
         statusBarStyle: "default",
@@ -120,6 +120,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <body className="w-full min-h-screen bg-background font-sans antialiased text-foreground">
                 <LanguageProvider>
                     <Toaster position="top-right" />
+                    <HeartbeatTracker type="PUBLIC_WEB" />
                     <LanguageSelectOverlay />
                     <PublicShell
                         siteLogo={siteConfig.logo}

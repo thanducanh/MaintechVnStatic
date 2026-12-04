@@ -1,5 +1,6 @@
 "use server";
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/actions/auth";
 import nodemailer from "nodemailer";
 
 export async function submitContactForm(formData: FormData) {
@@ -17,10 +18,19 @@ export async function submitContactForm(formData: FormData) {
 
     const fullMessage = service_interest ? `[Dịch vụ quan tâm: ${service_interest}]\n\n${message}` : message;
 
-    // Save to database
-    await prisma.contactMessage.create({
-      data: { name, email, phone, company, message: fullMessage }
-    });
+    // Save to database when local/LAN DB is available; on Cloud Public, forward to ERP if awake
+    if (process.env.DATABASE_URL) {
+      await prisma.contactMessage.create({
+        data: { name, email, phone, company, message: fullMessage }
+      });
+    } else if (process.env.ERP_API_URL) {
+      await fetch(`${process.env.ERP_API_URL.replace(/\/$/, "")}/api/public-contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, phone, company, message: fullMessage }),
+        signal: AbortSignal.timeout(3000),
+      }).catch(() => {});
+    }
 
     // Send Email using Nodemailer
     // You need to set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS in your .env file
@@ -88,6 +98,8 @@ export async function submitContactForm(formData: FormData) {
 
 export async function deleteMessage(id: number) {
   try {
+    const session = await getSession();
+    if (!session) return { error: "Không có quyền thực hiện" };
     // @ts-ignore
     await prisma.contactMessage.update({
       where: { id },
@@ -101,6 +113,8 @@ export async function deleteMessage(id: number) {
 
 export async function restoreMessage(id: number) {
   try {
+    const session = await getSession();
+    if (!session) return { error: "Không có quyền thực hiện" };
     // @ts-ignore
     await prisma.contactMessage.update({
       where: { id },
@@ -114,6 +128,8 @@ export async function restoreMessage(id: number) {
 
 export async function permanentlyDeleteMessage(id: number) {
   try {
+    const session = await getSession();
+    if (!session) return { error: "Không có quyền thực hiện" };
     await prisma.contactMessage.delete({
       where: { id }
     });
@@ -142,6 +158,8 @@ export async function cleanupTrash() {
 
 export async function toggleMessageStatus(id: number, newStatus: string) {
   try {
+    const session = await getSession();
+    if (!session) return { error: "Không có quyền thực hiện" };
     // @ts-ignore
     await prisma.contactMessage.update({
       where: { id },
@@ -155,6 +173,8 @@ export async function toggleMessageStatus(id: number, newStatus: string) {
 
 export async function markAllAsResolved() {
   try {
+    const session = await getSession();
+    if (!session) return { error: "Không có quyền thực hiện" };
     // @ts-ignore
     await prisma.contactMessage.updateMany({
       where: { status: { not: "Đã xử lý" }, deletedAt: null },

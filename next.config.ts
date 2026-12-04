@@ -2,23 +2,65 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // 1. Cấu hình load ảnh từ tên miền bên ngoài (Giữ nguyên của Chủ tịch)
+  compress: true,
+  poweredByHeader: false,
+
   images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 31536000,
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
+        protocol: "https",
+        hostname: "images.unsplash.com",
       },
     ],
   },
-  
-  // 2. 🚀 LỆNH BÁO CHO BẢO VỆ MỞ CỔNG: Cho phép up file nặng lên tới 10MB
+
+  async headers() {
+    return [
+      {
+        source: "/images/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
+        source: "/uploads/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" },
+        ],
+      },
+      {
+        source: "/icons/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+    ];
+  },
+
   experimental: {
     serverActions: {
-      bodySizeLimit: '10mb',
+      bodySizeLimit: "10mb",
+      allowedOrigins: [
+        "*.trycloudflare.com",
+        "maintechvn.com.vn",
+        "*.maintechvn.com.vn",
+        "maintechvn.com",
+        "*.maintechvn.com",
+        "100.95.186.46:3001",
+        "100.95.186.46:3002",
+        "192.168.1.106:3001",
+        "192.168.1.106:3002",
+        "localhost:3001",
+        "localhost:3002",
+        "127.0.0.1:3001",
+        "127.0.0.1:3002",
+      ],
     },
   },
 };
 
 export default nextConfig;
-

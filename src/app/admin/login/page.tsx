@@ -17,15 +17,28 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setErrorMsg("");
-    const formData = new FormData(e.currentTarget);
-    const res = await login(formData);
-    
-    if (res.error) {
-      setErrorMsg(res.error);
+    try {
+      const formData = new FormData(e.currentTarget);
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: formData.get("username"),
+          password: formData.get("password"),
+          remember: formData.get("remember") === "on",
+        }),
+      });
+      const res = await response.json();
+
+      if (!response.ok || res.error) {
+        setErrorMsg(res.error || "Đăng nhập thất bại");
+        setLoading(false);
+      } else {
+        window.location.href = "/admin";
+      }
+    } catch {
+      setErrorMsg("Không thể kết nối đến máy chủ. Vui lòng thử lại!");
       setLoading(false);
-    } else {
-      router.push("/admin");
-      router.refresh();
     }
   }
 

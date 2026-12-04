@@ -3,16 +3,31 @@
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
 import { useEffect, useState } from "react";
-import { X, Award, UserRound } from "lucide-react";
+import { X, Award, UserRound, ZoomIn, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function OurExpertTeam({ config }: { config?: any }) {
     const { language } = useLanguage();
     const isVN = language === "VN";
     const [selectedMember, setSelectedMember] = useState<any>(null);
+    const [lightboxCert, setLightboxCert] = useState<{ list: any[]; index: number } | null>(null);
     const [activeFilter, setActiveFilter] = useState("all");
     const [showAllMembers, setShowAllMembers] = useState(false);
     useEffect(() => { setActiveFilter("all"); setShowAllMembers(false); }, [isVN]);
+    useEffect(() => {
+        if (!lightboxCert) return;
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setLightboxCert(null);
+            if (e.key === "ArrowRight") {
+                setLightboxCert((prev) => prev ? { ...prev, index: (prev.index + 1) % prev.list.length } : null);
+            }
+            if (e.key === "ArrowLeft") {
+                setLightboxCert((prev) => prev ? { ...prev, index: (prev.index - 1 + prev.list.length) % prev.list.length } : null);
+            }
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [lightboxCert]);
     const team = config?.team;
     const cssSize = (value: any, fallback: string) => value == null || value === "" ? fallback : /^\d+(\.\d+)?$/.test(String(value)) ? `${value}px` : String(value);
     const safeColor = (value: any, fallback: string) => typeof value === "string" && (/^#[0-9A-Fa-f]{3,8}$/.test(value) || /^(rgb|hsl)a?\(/.test(value)) ? value : fallback;
@@ -33,7 +48,11 @@ export default function OurExpertTeam({ config }: { config?: any }) {
     );
     const Portrait = ({ member, large = false }: { member: any; large?: boolean }) => {
         const image = portraitFor(member);
-        return image ? <Image src={image} alt={member.name || "Maintech expert"} fill className="scale-[1.02] object-cover transition-transform duration-700 group-hover:scale-105" /> : <AvatarFallback member={member} large={large} />;
+        if (!image) return <AvatarFallback member={member} large={large} />;
+        if (image.startsWith("http://") || image.startsWith("https://")) {
+            return <img src={image} alt={member.name || "Maintech expert"} className="h-full w-full scale-[1.02] object-cover transition-transform duration-700 group-hover:scale-105" />;
+        }
+        return <Image src={image} alt={member.name || "Maintech expert"} fill className="scale-[1.02] object-cover transition-transform duration-700 group-hover:scale-105" />;
     };
     const members = Array.isArray(team?.members) ? team.members.map((member: any) => ({
         ...member,
@@ -99,19 +118,137 @@ export default function OurExpertTeam({ config }: { config?: any }) {
                             </div>
                             <h4 className="mt-8 border-b border-slate-200 pb-3 text-lg font-black text-slate-900">{isVN ? "Năng lực & bằng cấp" : "Experience & qualifications"}</h4>
                             <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                            {(Array.isArray(selectedMember.certificates) ? selectedMember.certificates : (Array.isArray(selectedMember.credentials) ? selectedMember.credentials : (() => { try { return JSON.parse(selectedMember.credentials || "[]"); } catch { return []; } })())).map((credential: any, index: number) => (
-                                    <div key={index} className="group rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-300">
-                                        {credential.image && <div className="overflow-hidden rounded-lg mb-3"><img src={credential.image} alt={credential.name || "Credential"} className="h-32 w-full object-contain group-hover:scale-105 transition-transform duration-500" /></div>}
-                                        <div className="flex items-center gap-2 text-sm font-bold text-slate-900 group-hover:text-[#C8102E] transition-colors"><Award size={16} className="text-[#C8102E] shrink-0" />{textValue(isVN ? (credential.title_vi || credential.name_vi || credential.name) : (credential.title_en || credential.name_en || credential.title_vi || credential.name_vi || credential.name), isVN ? "vi" : "en")}</div>
-                                        {credential.year && <p className="mt-1 text-xs text-slate-500">{textValue(credential.year, isVN ? "vi" : "en")}</p>}
-                                    </div>
-                            ))}
+                            {(() => {
+                                const certList = Array.isArray(selectedMember.certificates)
+                                    ? selectedMember.certificates
+                                    : Array.isArray(selectedMember.credentials)
+                                    ? selectedMember.credentials
+                                    : (() => { try { return JSON.parse(selectedMember.credentials || "[]"); } catch { return []; } })();
+                                const certsWithImages = certList.filter((c: any) => Boolean(c.image));
+                                return certList.map((credential: any, index: number) => {
+                                    const imgIdx = certsWithImages.indexOf(credential);
+                                    return (
+                                        <div
+                                            key={index}
+                                            onClick={() => {
+                                                if (credential.image && imgIdx >= 0) {
+                                                    setLightboxCert({ list: certsWithImages, index: imgIdx });
+                                                }
+                                            }}
+                                            className={`group rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md hover:border-[#C8102E]/40 transition-all duration-300 ${
+                                                credential.image ? "cursor-zoom-in" : ""
+                                            }`}
+                                        >
+                                            {credential.image && (
+                                                <div className="relative overflow-hidden rounded-lg mb-3 bg-slate-50 border border-slate-100">
+                                                    <img
+                                                        src={credential.image}
+                                                        alt={credential.name || "Credential"}
+                                                        className="h-36 w-full object-contain p-1 group-hover:scale-105 transition-transform duration-500"
+                                                    />
+                                                    <div className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-slate-900/75 px-2.5 py-1 text-[10px] font-semibold text-white opacity-90 group-hover:bg-[#C8102E] transition-colors">
+                                                        <ZoomIn size={11} />
+                                                        {isVN ? "Phóng to" : "Zoom"}
+                                                    </div>
+                                                </div>
+                                            )}
+                                            <div className="flex items-center gap-2 text-sm font-bold text-slate-900 group-hover:text-[#C8102E] transition-colors"><Award size={16} className="text-[#C8102E] shrink-0" />{textValue(isVN ? (credential.title_vi || credential.name_vi || credential.name) : (credential.title_en || credential.name_en || credential.title_vi || credential.name_vi || credential.name), isVN ? "vi" : "en")}</div>
+                                            {credential.year && <p className="mt-1 text-xs text-slate-500">{textValue(credential.year, isVN ? "vi" : "en")}</p>}
+                                        </div>
+                                    );
+                                });
+                            })()}
                             {(!selectedMember.credentials || selectedMember.credentials.length === 0) && (!selectedMember.certificates || selectedMember.certificates.length === 0) && <div className="space-y-2 text-sm text-slate-600"><p>✓ {isVN ? "Kỹ thuật thiết bị nâng hạ công nghiệp" : "Industrial lifting equipment engineering"}</p><p>✓ {isVN ? "Khảo sát, thiết kế và lắp đặt thiết bị cảng" : "Port equipment survey, design, and installation"}</p><p>✓ {isVN ? "Bảo trì, sửa chữa và tối ưu dây chuyền" : "Maintenance, repair, and production line optimization"}</p></div>}
                             </div>
                         </div>
                     </motion.div>
                 </motion.div>
             )}
+            </AnimatePresence>
+
+            {/* Fullscreen Certificate Lightbox Zoom */}
+            <AnimatePresence>
+            {lightboxCert && (() => {
+                const active = lightboxCert.list[lightboxCert.index];
+                if (!active) return null;
+                const certTitle = textValue(
+                    isVN
+                        ? (active.title_vi || active.name_vi || active.name)
+                        : (active.title_en || active.name_en || active.title_vi || active.name_vi || active.name),
+                    isVN ? "vi" : "en"
+                );
+                return (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-[100000] flex items-center justify-center bg-black/90 p-3 sm:p-6 backdrop-blur-md"
+                        onClick={() => setLightboxCert(null)}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setLightboxCert(null)}
+                            aria-label="Close"
+                            className="absolute right-4 top-4 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-[#C8102E] transition-colors"
+                        >
+                            <X size={24} />
+                        </button>
+
+                        {lightboxCert.list.length > 1 && (
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setLightboxCert((prev) =>
+                                            prev ? { ...prev, index: (prev.index - 1 + prev.list.length) % prev.list.length } : null
+                                        );
+                                    }}
+                                    aria-label="Previous"
+                                    className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-[#C8102E] transition-colors"
+                                >
+                                    <ChevronLeft size={26} />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setLightboxCert((prev) =>
+                                            prev ? { ...prev, index: (prev.index + 1) % prev.list.length } : null
+                                        );
+                                    }}
+                                    aria-label="Next"
+                                    className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-[#C8102E] transition-colors"
+                                >
+                                    <ChevronRight size={26} />
+                                </button>
+                            </>
+                        )}
+
+                        <motion.div
+                            initial={{ scale: 0.94, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.94, opacity: 0 }}
+                            className="flex max-h-[92vh] max-w-5xl flex-col items-center gap-3"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <img
+                                src={active.image}
+                                alt={certTitle}
+                                className="max-h-[78vh] w-auto max-w-full rounded-xl bg-white object-contain shadow-2xl"
+                            />
+                            <div className="rounded-xl bg-white/10 px-4 py-2 text-center text-white backdrop-blur-md">
+                                <div className="text-sm sm:text-base font-bold">{certTitle}</div>
+                                <div className="text-xs text-slate-300">
+                                    {active.issuer ? `${active.issuer} • ` : ""}
+                                    {active.year ? `${textValue(active.year, isVN ? "vi" : "en")} • ` : ""}
+                                    {lightboxCert.index + 1} / {lightboxCert.list.length}
+                                </div>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                );
+            })()}
             </AnimatePresence>
         </section>
     );

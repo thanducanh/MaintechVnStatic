@@ -22,7 +22,7 @@ export default function AboutPublicContent({ data, certs, partners }: any) {
             
             {/* 🚀 1. HERO SECTION */}
             <section className="relative h-[55vh] min-h-[450px] flex items-center justify-center bg-[#0B1121] text-white overflow-hidden pt-20">
-                <div className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40 mix-blend-luminosity scale-105" style={{ backgroundImage: `url('${data?.hero_bg_path || '/images/hero-bg-default.jpg'}')` }}></div>
+                <div className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40 mix-blend-luminosity scale-105" style={{ backgroundImage: `url('${data?.hero_bg_path || '/images/services-hero-bg.jpg'}')` }}></div>
                 <div className="absolute inset-0 bg-gradient-to-b from-[#0B1121]/80 via-[#0B1121]/60 to-[#0B1121]"></div>
 
                 <div className="container mx-auto px-6 relative z-10 text-center flex flex-col items-center">
@@ -87,7 +87,7 @@ export default function AboutPublicContent({ data, certs, partners }: any) {
 
                         <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="relative sticky top-32">
                             <div className="rounded-[4rem] overflow-hidden shadow-2xl border-[15px] border-slate-50">
-                                <img src={data?.imageUrl || "/images/placeholder.jpg"} alt="Maintech Office" className="w-full h-[500px] object-cover" />
+                                <img src={data?.imageUrl || "/images/maintech-page-banner.png"} alt="Maintech Office" className="w-full h-[500px] object-cover" />
                             </div>
                             <div className="absolute -bottom-10 -left-10 bg-rose-600 text-white p-10 rounded-[2.5rem] shadow-2xl">
                                 <div className="text-5xl font-black mb-1 tracking-tighter">2020</div>

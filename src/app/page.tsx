@@ -1,18 +1,22 @@
 // 📍 File: src/app/page.tsx
-import Image from "next/image";
-import Link from "next/link";
+import dynamic from "next/dynamic";
 import Hero from "@/components/Hero";
 import Mission from "@/components/Mission";
 import Services from "@/components/Services";
-import OurHistory from "@/components/OurHistory";
-import OurExpertTeam from "@/components/OurExpertTeam";
-import CompanyCapabilities from "@/components/CompanyCapabilities";
-import Process from "@/components/Process";
-import NewsSection from "@/components/NewsSection";
-import PartnersStrip from "@/components/PartnersStrip";
-import FeaturedProducts from "@/components/FeaturedProducts";
-import ClientOnly from "@/components/ClientOnly";
 import { siteConfig, services as staticServices, articles as staticArticles, products as staticProducts } from "@/data/site-content";
+import { getPublicExpertTeam } from "@/actions/staff";
+
+// Lazy-load below-the-fold sections to reduce initial JS parse/hydration time
+const OurHistory = dynamic(() => import("@/components/OurHistory"));
+const CompanyCapabilities = dynamic(() => import("@/components/CompanyCapabilities"));
+const OurExpertTeam = dynamic(() => import("@/components/OurExpertTeam"));
+const CaseStudiesSection = dynamic(() => import("@/components/CaseStudiesSection"));
+const NewsSection = dynamic(() => import("@/components/NewsSection"));
+const PartnersStrip = dynamic(() => import("@/components/PartnersStrip"));
+const FeaturedProducts = dynamic(() => import("@/components/FeaturedProducts"));
+const Process = dynamic(() => import("@/components/Process"));
+
+export const revalidate = 300;
 
 
 
@@ -50,7 +54,11 @@ export default async function Home() {
         partners = partnerFiles.map((file, index) => ({ id: `sample-partner-${index}`, status: "HIỂN THỊ", order: index, title_vi: "Đối tác Maintech", imageUrl: `/uploads/partners/${file}` }));
     }
 
-    const heroContent = config?.hero;
+    const dbTeamMembers = await getPublicExpertTeam();
+    const expertMembers = dbTeamMembers && dbTeamMembers.length > 0
+        ? dbTeamMembers
+        : (config?.team?.members?.length ? config.team.members : sampleTeam);
+
     const showHero = true;
     const showIntro = config ? config.intro?.active !== false : true;
     const servicesContent = config?.services;
@@ -73,25 +81,28 @@ export default async function Home() {
             
             
             {/* HERO / BANNER CHÍNH */}
-            {showHero && <Hero config={config || siteConfig.home} />}
+            {showHero && <Hero config={config?.hero ? { hero: config.hero } : siteConfig.home} />}
             
             {/* GIỚI THIỆU NHANH (Mission) */}
-            {showIntro && <Mission aboutData={aboutData} config={config} homeImageUrl={(aboutData as any)?.imageUrl || null} />}
+            {showIntro && <Mission aboutData={aboutData} config={config?.intro ? { intro: config.intro } : undefined} homeImageUrl={(aboutData as any)?.imageUrl || null} />}
 
             {/* DỊCH VỤ */}
-            {showServices && <Services services={activeServices} config={config} />}
-            <OurHistory config={config} />
+            {showServices && <Services services={activeServices} config={config?.services ? { services: config.services } : undefined} />}
+            <OurHistory config={config?.history ? { history: config.history } : undefined} />
             <CompanyCapabilities />
-            <OurExpertTeam config={{ ...(config || {}), team: { ...(config?.team || {}), badge_vi: "ĐỘI NGŨ CHUYÊN GIA", badge_en: "EXPERT TEAM", title_vi: "NĂNG LỰC NHÂN SỰ", title_en: "OUR EXPERT TEAM", members: config?.team?.members?.length ? config.team.members : sampleTeam } }} />
+            <OurExpertTeam config={{ team: { ...(config?.team || {}), badge_vi: "ĐỘI NGŨ CHUYÊN GIA", badge_en: "EXPERT TEAM", title_vi: "NĂNG LỰC NHÂN SỰ", title_en: "OUR EXPERT TEAM", max_members: 24, members: expertMembers } }} />
+
+            {/* DỰ ÁN THỰC TẾ TIÊU BIỂU (CASE STUDIES) */}
+            <CaseStudiesSection />
 
             {/* TIN TỨC & DỰ ÁN */}
-            <NewsSection articles={latestArticles as any} config={config} />
+            <NewsSection articles={latestArticles as any} config={config?.news ? { news: config.news } : undefined} />
             
             {/* SẢN PHẨM NỔI BẬT */}
-            {showProducts && <FeaturedProducts products={activeProducts} config={config} defaultFallbackImage={defaultFallbackImage} />}
+            {showProducts && <FeaturedProducts products={activeProducts} config={config?.products ? { products: config.products } : undefined} defaultFallbackImage={defaultFallbackImage} />}
 
             {/* QUY TRÌNH CHUYÊN NGHIỆP */}
-            <Process config={config} />
+            <Process config={config?.process ? { process: config.process } : undefined} />
 
             {/* ĐỐI TÁC CHIẾN LƯỢC */}
             {showPartners && <PartnersStrip partners={partners} config={config} />}

@@ -5,12 +5,17 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model AdminUser {
   id           Int      @id @default(autoincrement())
   username     String   @unique
+  fullName     String?
   passwordHash String
+  role         String   @default("SUPER_ADMIN")
+  permissions  String   @default("all")
+  isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
@@ -33,4 +38,125 @@ model VisitorLog {
   ipAddress String?
   userAgent String?
   visitedAt DateTime @default(now())
+}
+
+model Staff {
+  id             Int                @id @default(autoincrement())
+  employeeCode   String?            @unique
+  fullName       String
+  fullNameEn     String?
+  department     String             @default("Kỹ thuật")
+  roleVi         String
+  roleEn         String?
+  phone          String?
+  email          String?
+  avatarUrl      String?
+  joinDate       DateTime?
+  status         String             @default("Đang làm việc")
+  experience     String?
+  specialization String?
+  languages      String?            @default("Tiếng Việt / English")
+  notes            String?
+  monthlySalaryVnd Float              @default(0)
+  showOnWebsite    Boolean            @default(false)
+  displayOrder   Int                @default(0)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  certificates   StaffCertificate[]
+}
+
+model StaffCertificate {
+  id        Int       @id @default(autoincrement())
+  staffId   Int
+  staff     Staff     @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  name      String
+  nameEn    String?
+  issuer    String?
+  year      String?
+  expiresAt DateTime?
+  imageUrl  String?
+  createdAt DateTime  @default(now())
+}
+
+model Customer {
+  id            Int        @id @default(autoincrement())
+  code          String?    @unique
+  companyName   String
+  industry      String     @default("Cảng biển & Logistics")
+  contactPerson String?
+  phone         String?
+  email         String?
+  address       String?
+  taxCode       String?
+  notes         String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  contracts     Contract[]
+}
+
+model Contract {
+  id                  Int       @id @default(autoincrement())
+  contractCode        String?   @unique
+  customerId          Int
+  customer            Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  title               String
+  serviceType         String    @default("Bảo trì định kỳ (AMC)")
+  valueVnd            Float     @default(0)
+  startDate           DateTime?
+  endDate             DateTime?
+  maintenanceCycle    String?   @default("Hàng quý")
+  nextMaintenanceDate DateTime?
+  assignedStaff       String?
+  status              String          @default("Đang hiệu lực")
+  budgetItemsJson     String?
+  profitSplitJson     String?
+  notes               String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  financeRecords      FinanceRecord[]
+}
+
+model FinanceRecord {
+  id         Int       @id @default(autoincrement())
+  code       String?   @unique
+  type       String    @default("THU")
+  category   String    @default("Thanh toán hợp đồng")
+  title      String
+  amountVnd  Float     @default(0)
+  status     String    @default("Đã thanh toán")
+  recordDate DateTime  @default(now())
+  dueDate    DateTime?
+  contractId Int?
+  contract   Contract? @relation(fields: [contractId], references: [id], onDelete: SetNull)
+  itemsJson      String?
+  notes          String?
+  createdBy      String?
+  updatedBy      String?
+  approvalStatus String    @default("Đã duyệt")
+  approvedBy     String?
+  approvedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model CompanyDocument {
+  id          Int       @id @default(autoincrement())
+  code        String?   @unique
+  title       String
+  category    String    @default("Hợp đồng kinh doanh")
+  status      String    @default("Bản nháp")
+  partyName   String?
+  signedDate  DateTime?
+  expiresAt   DateTime?
+  feeVnd      Float     @default(0)
+  contentHtml String?
+  fileUrls    String?
+  notes       String?
+  createdBy      String?
+  updatedBy      String?
+  approvalStatus String    @default("Đã duyệt")
+  approvedBy     String?
+  approvedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }

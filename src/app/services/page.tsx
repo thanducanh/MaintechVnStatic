@@ -1,5 +1,6 @@
 import PageBanner from "@/components/PageBanner";
 import Services from "@/components/Services";
+import TechnicalBreakdownMatrix from "@/components/TechnicalBreakdownMatrix";
 import { siteConfig, services as staticServices } from "@/data/site-content";
 
 const SERVICES_BANNER_FALLBACK = "/images/maintech-page-banner.png";
@@ -49,6 +50,8 @@ export default function ServicesPage() {
                     desc_en: "Optimal solutions for port lifting systems and heavy industry."
                 }}}
             />
+
+            <TechnicalBreakdownMatrix defaultGroup="PORT" />
         </main>
     );
 }

@@ -6,9 +6,9 @@ export const siteConfig = {
   banner: "/images/maintech-page-banner.png",
 
   contact: {
-    email: "mtv@maintechvn.com.vn",
+    email: "maintechvietnam@gmail.com",
     hotline: "+84 918 458 399",
-    address: "TP. Hồ Chí Minh, Việt Nam",
+    address: "TP. Thuận An, Bình Dương, Việt Nam",
   },
 
   home: {
@@ -83,7 +83,7 @@ export const services = [
       "Dịch vụ bảo trì giúp thiết bị hoạt động ổn định, an toàn và giảm thời gian dừng máy.",
     category: "BẢO TRÌ SỬA CHỮA",
     imageUrl:
-      "/uploads/services/1778675523223_BaoTriThietBiNganhCang.png",
+      "/uploads/services/1778675523223_BaoTriThietBiCang.png",
     icon: "wrench",
     status: "HIỂN THỊ",
     isActive: true,
@@ -106,7 +106,7 @@ export const services = [
       "Đội ngũ kỹ thuật Maintech hỗ trợ kiểm tra, bảo dưỡng và khắc phục sự cố thiết bị.",
     category: "BẢO TRÌ SỬA CHỮA",
     imageUrl:
-      "/uploads/services/1778675493178_BaoTriThietBiNganhFB.png",
+      "/uploads/services/1778675445942_BaoTriThietBiNganhFB.png",
     icon: "settings",
     status: "HIỂN THỊ",
     isActive: true,

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Globe, User, LayoutDashboard, Settings, LogOut, ChevronDown, Wrench, Mail, Phone, MapPin, Send, MessageCircle } from "lucide-react";
+import { Menu, X, Globe, User, LayoutDashboard, Settings, LogOut, ChevronDown, Wrench, Mail, Phone, MapPin, Send, MessageCircle, FileDown } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 import { motion, AnimatePresence } from "framer-motion";
@@ -143,7 +143,7 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
     const handleLogout = useCallback(() => {
         setIsLoggedIn(false);
         setIsUserDropdownOpen(false);
-        window.location.href = "/login";
+        window.location.href = "/admin/login";
     }, []);
 
     const toggleLanguage = useCallback(() => {
@@ -181,7 +181,7 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                             <Phone size={14} /> 
                             <span>{topbarInfo.hotline}</span>
                         </a>
-                        {fullAddress && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`} title={fullAddress} target="_blank" rel="noopener noreferrer" className="hidden min-w-0 max-w-[280px] items-center gap-2 whitespace-nowrap transition-colors duration-200 hover:text-red-300 hover:underline cursor-pointer md:flex"><MapPin size={14} className="shrink-0" /><span className="topbar-marquee min-w-max">{safeAddress}</span></a>}
+                        {fullAddress && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`} title={fullAddress} target="_blank" rel="noopener noreferrer" className="hidden min-w-0 flex-1 items-center gap-2 overflow-hidden whitespace-nowrap transition-colors duration-200 hover:text-red-300 hover:underline cursor-pointer xl:flex"><MapPin size={14} className="shrink-0" /><span className="truncate">{fullAddress}</span></a>}
                     </div>
                     <div className="ml-auto flex h-full w-full min-w-0 items-center justify-end gap-3 bg-[#C8102E] px-4 py-0 text-xs font-semibold text-white [clip-path:polygon(14px_0,100%_0,100%_100%,0_100%)] sm:gap-4 sm:px-6 sm:text-sm xl:px-[150px]">
                         <button onClick={toggleLanguage} className="flex shrink-0 items-center justify-center gap-1 sm:border-r sm:border-white/30 sm:pr-4 font-bold">
@@ -195,8 +195,6 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                         <a href={telegramHref} target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram" className="hidden hover:text-white sm:block">
                             <Send size={15} className="mr-0.5" />
                         </a>
-                        <span className="ml-1 hidden h-5 border-l border-white/40 pl-3 sm:block" aria-hidden="true" />
-                        <Link href="/admin" aria-label="CMS Admin" title="CMS Admin" className="hidden shrink-0 transition-colors hover:text-white/70 sm:block"><User size={17} /></Link>
                     </div>
                 </div>
             </div>
@@ -254,8 +252,16 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                         })}
                     </div>
 
-                    <div className={`flex items-center gap-3 border-l pl-4 transition-colors duration-300 ${isScrolled ? "border-slate-200" : "border-white/20"
+                    <div className={`flex items-center gap-3 border-l pl-4 transition-colors duration-300 ${isScrolled ? "border-slate-200" : "border-slate-200"
                         }`}>
+                        <Link
+                            href="/profile"
+                            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wider text-slate-800 transition-all duration-200 hover:border-[#C8102E] hover:bg-[#C8102E] hover:text-white"
+                            title={language === "EN" ? "Company Profile (PDF)" : "Tải Hồ sơ Năng lực (PDF)"}
+                        >
+                            <FileDown size={14} />
+                            <span>{language === "EN" ? "Profile PDF" : "Hồ sơ PDF"}</span>
+                        </Link>
                         {isLoggedIn && (
                             <div className="relative" ref={dropdownRef}>
                                 <button
@@ -381,6 +387,15 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                                     </Link>
                                 );
                             })}
+
+                            <Link
+                                href="/profile"
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className="mx-5 mt-3 flex items-center justify-center gap-2 rounded-lg bg-[#C8102E] px-4 py-3 text-[13px] font-bold uppercase tracking-wider text-white transition hover:bg-[#A00D25]"
+                            >
+                                <FileDown size={15} />
+                                <span>{language === "EN" ? "Company Profile (PDF)" : "Tải Hồ sơ Năng lực (PDF)"}</span>
+                            </Link>
 
                             <div className="mx-5 mt-4 border-t border-white/20 pt-5 pb-2 space-y-4 text-[13px] text-white/80">
                                 <a href={`mailto:${topbarInfo.email}`} className="flex items-center gap-3 hover:text-white transition-colors">
