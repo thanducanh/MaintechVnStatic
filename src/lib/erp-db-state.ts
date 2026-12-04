@@ -7,7 +7,6 @@ export type DbMode = "LIVE" | "SHUTTING_DOWN" | "READ_ONLY";
 
 function getVietnamClock() {
   const now = new Date();
-  // Convert to UTC+7 (Asia/Ho_Chi_Minh) deterministically regardless of server timezone
   const vnMs = now.getTime() + 7 * 60 * 60 * 1000;
   const vnDate = new Date(vnMs);
   const hour = vnDate.getUTCHours();
@@ -21,6 +20,7 @@ export async function checkDbHealth(): Promise<{
   mode: DbMode;
   readOnlyForced: boolean;
   minutesUntilShutdown: number | null;
+  justOpenedWindow: boolean;
   scheduleLabel: string;
   message: string;
   checkedAt: string;
@@ -29,9 +29,12 @@ export async function checkDbHealth(): Promise<{
   const { totalMinutes } = getVietnamClock();
   const scheduleLabel = "08:00 – 01:00 (GMT+7)";
 
-  // Cảnh báo tự động 30 phút trước giờ tắt 01:00 sáng (từ 00:30 đến 00:59)
-  const isPreShutdownWindow = totalMinutes >= 30 && totalMinutes < 60;
+  // Cảnh báo tự động 15 phút trước giờ tắt 01:00 sáng (từ 00:45 đến 00:59)
+  const isPreShutdownWindow = totalMinutes >= 45 && totalMinutes < 60;
   const minutesUntilShutdown = isPreShutdownWindow ? 60 - totalMinutes : null;
+
+  // Khung giờ vừa bật lại DB buổi sáng (08:00 – 08:15) để hiện thông báo mở khóa
+  const isJustOpenedWindow = totalMinutes >= 8 * 60 && totalMinutes < 8 * 60 + 15;
 
   // Khung giờ nghỉ định kỳ của DB: 01:00 -> 08:00 sáng
   const isScheduledOffWindow = totalMinutes >= 60 && totalMinutes < 8 * 60;
@@ -45,6 +48,7 @@ export async function checkDbHealth(): Promise<{
       mode: "READ_ONLY",
       readOnlyForced: true,
       minutesUntilShutdown: null,
+      justOpenedWindow: false,
       scheduleLabel,
       message:
         "Máy chủ DB nội bộ đang nghỉ (lịch tự tắt 01:00 – bật 08:00 sáng). Đang ở chế độ CHỈ XEM, không cho phép chỉnh sửa.",
@@ -66,8 +70,9 @@ export async function checkDbHealth(): Promise<{
         mode: "SHUTTING_DOWN",
         readOnlyForced: false,
         minutesUntilShutdown,
+        justOpenedWindow: false,
         scheduleLabel,
-        message: `Máy chủ DB sẽ tự động TẮT lúc 01:00 sáng (còn khoảng ${minutesUntilShutdown} phút). Vui lòng lưu công việc đang làm — sau 01:00 hệ thống sẽ chuyển sang chế độ CHỈ XEM đến 08:00 sáng!`,
+        message: `Máy chủ DB sẽ tự động TẮT lúc 01:00 sáng (còn khoảng ${minutesUntilShutdown} phút). Vui lòng lưu công việc đang làm — sau 01:00 ERP sẽ chuyển sang chế độ CHỈ XEM đến 08:00 sáng!`,
         checkedAt,
       };
     }
@@ -77,9 +82,10 @@ export async function checkDbHealth(): Promise<{
       mode: "LIVE",
       readOnlyForced: false,
       minutesUntilShutdown: null,
+      justOpenedWindow: isJustOpenedWindow,
       scheduleLabel,
       message:
-        "DB nội bộ đã BẬT (hoạt động 08:00 – 01:00 sáng) — Đã mở khóa toàn quyền thêm, sửa, duyệt & tương tác.",
+        "🟢 Cơ sở dữ liệu đã BẬT — Đã mở khóa toàn quyền thêm, sửa, duyệt & tương tác bình thường!",
       checkedAt,
     };
   } catch {
@@ -88,10 +94,11 @@ export async function checkDbHealth(): Promise<{
       mode: "READ_ONLY",
       readOnlyForced: false,
       minutesUntilShutdown: null,
+      justOpenedWindow: false,
       scheduleLabel,
       message: isScheduledOffWindow
-        ? "Máy chủ DB đang TẮT theo lịch (01:00 – 08:00 sáng). Hiện chỉ được XEM dữ liệu, tự động mở khóa chỉnh sửa lúc 08:00 sáng!"
-        : "Máy chủ DB nội bộ hiện đang TẮT. Hệ thống tạm chuyển sang chế độ CHỈ XEM cho đến khi DB bật lại!",
+        ? "🔒 Máy chủ DB đang TẮT theo lịch (01:00 – 08:00 sáng). Hiện chỉ được XEM dữ liệu, tự động mở khóa lúc 08:00 sáng!"
+        : "🔒 Máy chủ DB nội bộ hiện đang TẮT. Hệ thống tạm chuyển sang chế độ CHỈ XEM cho đến khi DB bật lại!",
       checkedAt,
     };
   }
