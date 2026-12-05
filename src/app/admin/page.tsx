@@ -182,8 +182,8 @@ export default async function AdminDashboard() {
     {
       metric: "Lượt truy cập Website",
       current: `${yearVisits} lượt`,
-      detail: `Hôm nay: ${todayVisits} • Tháng này: ${monthVisits}`,
-      href: "/",
+      detail: `Hôm nay: ${todayVisits} • Tháng này: ${monthVisits} (Clarity 24/7)`,
+      href: "https://clarity.microsoft.com/projects/view/zo8cm6vg5q/dashboard",
     },
     {
       metric: "Tin nhắn & Yêu cầu báo giá",

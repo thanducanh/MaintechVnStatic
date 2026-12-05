@@ -389,9 +389,20 @@ export default function DashboardChartsClient({
                       </td>
                       <td className="px-3 py-2.5 text-slate-500">{row.detail}</td>
                       <td className="px-3 py-2.5 text-right whitespace-nowrap">
-                        <Link href={row.href} className="font-semibold text-[#C8102E] hover:underline">
-                          Xem →
-                        </Link>
+                        {row.href.startsWith("http") ? (
+                          <a
+                            href={row.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-[#C8102E] hover:underline"
+                          >
+                            Xem ↗
+                          </a>
+                        ) : (
+                          <Link href={row.href} className="font-semibold text-[#C8102E] hover:underline">
+                            Xem →
+                          </Link>
+                        )}
                       </td>
                     </tr>
                   ))}

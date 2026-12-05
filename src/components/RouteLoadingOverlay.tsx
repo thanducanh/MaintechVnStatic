@@ -9,16 +9,16 @@ export default function RouteLoadingOverlay() {
     const [opacity, setOpacity] = useState(1);
 
     useEffect(() => {
-        // Fade out after 800ms to allow page to render fully
-        const fadeTimer = window.setTimeout(() => setOpacity(0), 800);
-        // Remove from DOM after fade out completes
-        const removeTimer = window.setTimeout(() => setMounted(false), 1100);
+        if (!mounted) return;
+        // Fade out quickly once route renders (or failsafe after 2.5s if same-route redirect occurs)
+        const fadeTimer = window.setTimeout(() => setOpacity(0), 600);
+        const removeTimer = window.setTimeout(() => setMounted(false), 950);
         
         return () => {
             window.clearTimeout(fadeTimer);
             window.clearTimeout(removeTimer);
         };
-    }, [pathname]);
+    }, [pathname, mounted]);
 
     useEffect(() => {
         const handleClick = (event: MouseEvent) => {
