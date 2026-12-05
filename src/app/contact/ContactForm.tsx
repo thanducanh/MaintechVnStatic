@@ -1,91 +1,257 @@
+// 📍 File: src/app/contact/ContactForm.tsx
 "use client";
 
-import React, { useState } from "react";
-import { ChevronRight, CheckCircle2, Loader2 } from "lucide-react";
-
+import React, { useEffect, useRef, useState } from "react";
+import { CheckCircle2, Loader2, ShieldCheck, RefreshCw } from "lucide-react";
 
 interface ContactFormProps {
-    title: string;
-    subtitle: string;
-    submitText: string;
-    successMsg: string;
+  title: string;
+  subtitle: string;
+  submitText: string;
+  successMsg: string;
 }
 
-export default function ContactForm({ title, subtitle, submitText, successMsg }: ContactFormProps) {
-    const [formState, setFormState] = useState<"idle" | "loading" | "success" | "error">("idle");
-    const [errorMsg, setErrorMsg] = useState("");
+function createChallenge() {
+  const a = Math.floor(Math.random() * 8) + 2; // 2..9
+  const b = Math.floor(Math.random() * 8) + 1; // 1..8
+  return { a, b };
+}
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        setFormState("loading");
-        try {
-            await new Promise(r => setTimeout(r, 1000));
-            setFormState("success");
-            (e.target as HTMLFormElement).reset();
-            setTimeout(() => setFormState("idle"), 8000);
-        } catch {
-            setFormState("error");
-            setErrorMsg("Lỗi kết nối. Vui lòng kiểm tra lại mạng.");
-        }
-    };
+export default function ContactForm({
+  title,
+  subtitle,
+  submitText,
+  successMsg,
+}: ContactFormProps) {
+  const [formState, setFormState] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
 
-    return (
-        <div className="relative">
-            {title && (
-                <div className="mb-10 text-center">
-                    <h3 className="text-slate-900 text-3xl font-bold uppercase tracking-tight mb-3">{title}</h3>
-                    {subtitle && <p className="text-slate-500 text-sm font-medium">{subtitle}</p>}
-                </div>
-            )}
+  // 4-Layer Anti-Spam State
+  const mountedAtRef = useRef<number>(Date.now());
+  const [honeypot, setHoneypot] = useState("");
+  const [humanChecked, setHumanChecked] = useState(false);
+  const [challenge, setChallenge] = useState<{ a: number; b: number }>({ a: 3, b: 5 });
+  const [humanAnswer, setHumanAnswer] = useState("");
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                        <input name="name" required placeholder="Họ và tên *"
-                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#C8102E] focus:bg-white px-5 py-4 outline-none text-slate-700 text-sm font-medium transition-all rounded-sm placeholder:text-slate-400" />
-                    </div>
-                    <div className="space-y-2">
-                        <input name="email" type="email" placeholder="Email *" required
-                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#C8102E] focus:bg-white px-5 py-4 outline-none text-slate-700 text-sm font-medium transition-all rounded-sm placeholder:text-slate-400" />
-                    </div>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                        <input name="phone" required type="tel" placeholder="Số điện thoại *"
-                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#C8102E] focus:bg-white px-5 py-4 outline-none text-slate-700 text-sm font-medium transition-all rounded-sm placeholder:text-slate-400" />
-                    </div>
-                    <div className="space-y-2">
-                        <input name="service_interest" placeholder="Dịch vụ quan tâm"
-                            className="w-full bg-slate-50 border border-slate-200 focus:border-[#C8102E] focus:bg-white px-5 py-4 outline-none text-slate-700 text-sm font-medium transition-all rounded-sm placeholder:text-slate-400" />
-                    </div>
-                </div>
+  useEffect(() => {
+    mountedAtRef.current = Date.now();
+    setChallenge(createChallenge());
+  }, []);
 
-                <div className="space-y-2">
-                    <textarea name="message" required rows={5} placeholder="Nội dung yêu cầu *"
-                        className="w-full bg-slate-50 border border-slate-200 focus:border-[#C8102E] focus:bg-white px-5 py-4 outline-none text-slate-700 text-sm font-medium transition-all rounded-sm resize-none placeholder:text-slate-400" />
-                </div>
+  const refreshChallenge = () => {
+    setChallenge(createChallenge());
+    setHumanAnswer("");
+  };
 
-                {formState === "success" && (
-                    <div className="p-4 bg-emerald-50 text-emerald-600 text-sm font-medium rounded-sm border border-emerald-100 flex items-center gap-3">
-                        <CheckCircle2 size={18} /> {successMsg}
-                    </div>
-                )}
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setErrorMsg("");
 
-                {formState === "error" && (
-                    <div className="p-4 bg-red-50 text-red-600 text-sm font-medium rounded-sm border border-red-100">
-                        {errorMsg}
-                    </div>
-                )}
+    if (!humanChecked) {
+      setFormState("error");
+      setErrorMsg("Vui lòng tick xác nhận 'Tôi không phải là người máy' trước khi gửi.");
+      return;
+    }
 
-                <div className="flex justify-center pt-4">
-                    <button type="submit" disabled={formState === "loading"}
-                        className="bg-[#C8102E] hover:bg-slate-900 text-white py-4 px-10 font-bold uppercase text-xs tracking-wider transition-all duration-300 flex items-center justify-center gap-3 rounded-sm disabled:opacity-50"
-                    >
-                        {formState === "loading" ? "ĐANG XỬ LÝ..." : submitText}
-                    </button>
-                </div>
-            </form>
+    if (Number(humanAnswer.trim()) !== challenge.a + challenge.b) {
+      setFormState("error");
+      setErrorMsg(
+        `Kết quả phép tính xác thực chưa đúng (${challenge.a} + ${challenge.b} = ?). Vui lòng nhập lại!`
+      );
+      return;
+    }
+
+    setFormState("loading");
+    const formEl = e.currentTarget;
+    const fd = new FormData(formEl);
+
+    try {
+      const res = await fetch("/api/public-contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: String(fd.get("name") || ""),
+          email: String(fd.get("email") || ""),
+          phone: String(fd.get("phone") || ""),
+          service_interest: String(fd.get("service_interest") || ""),
+          message: String(fd.get("message") || ""),
+          // Anti-spam signals
+          website_url: honeypot,
+          elapsedMs: Date.now() - mountedAtRef.current,
+          humanChecked,
+          challengeA: challenge.a,
+          challengeB: challenge.b,
+          humanAnswer: Number(humanAnswer.trim()),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setFormState("error");
+        setErrorMsg(data.error || "Không thể gửi yêu cầu. Vui lòng thử lại!");
+        return;
+      }
+
+      setFormState("success");
+      formEl.reset();
+      setHumanChecked(false);
+      setHumanAnswer("");
+      setChallenge(createChallenge());
+      mountedAtRef.current = Date.now();
+      setTimeout(() => setFormState("idle"), 8000);
+    } catch {
+      setFormState("error");
+      setErrorMsg("Lỗi kết nối mạng. Vui lòng gọi Hotline 0918 458 399 để được hỗ trợ ngay.");
+    }
+  };
+
+  return (
+    <div className="relative">
+      {title && (
+        <div className="mb-8 text-center">
+          <h3 className="mb-2 text-2xl font-bold uppercase tracking-tight text-slate-900 sm:text-3xl">
+            {title}
+          </h3>
+          {subtitle && <p className="text-sm font-medium text-slate-500">{subtitle}</p>}
         </div>
-    );
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Lớp 1: Honeypot ẩn hoàn toàn với người thật, chỉ bẫy bot tự động */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: "-9999px",
+            width: "1px",
+            height: "1px",
+            overflow: "hidden",
+          }}
+        >
+          <label htmlFor="website_url">Website</label>
+          <input
+            id="website_url"
+            name="website_url"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <input
+            name="name"
+            required
+            placeholder="Họ và tên *"
+            className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
+          />
+          <input
+            name="email"
+            type="email"
+            placeholder="Email *"
+            required
+            className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <input
+            name="phone"
+            required
+            type="tel"
+            placeholder="Số điện thoại *"
+            className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
+          />
+          <input
+            name="service_interest"
+            placeholder="Công ty / Dịch vụ quan tâm (RTG, F&B, Cầu trục...)"
+            className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
+          />
+        </div>
+
+        <textarea
+          name="message"
+          required
+          rows={5}
+          placeholder="Nội dung yêu cầu *"
+          className="w-full resize-none rounded-md border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
+        />
+
+        {/* Lớp 4: Khung Xác thực "Tôi không phải là người máy" (không cần chọn ảnh phiền phức) */}
+        <div className="rounded-xl border border-slate-200 bg-slate-50/90 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="flex cursor-pointer select-none items-center gap-3">
+              <input
+                type="checkbox"
+                checked={humanChecked}
+                onChange={(e) => setHumanChecked(e.target.checked)}
+                className="h-5 w-5 cursor-pointer rounded border-slate-300 accent-[#C8102E]"
+              />
+              <span className="text-sm font-bold text-slate-800">
+                Tôi không phải là người máy
+              </span>
+            </label>
+
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+              <ShieldCheck size={16} className="text-emerald-600" />
+              <span>Anti-Spam Bảo mật</span>
+            </div>
+          </div>
+
+          {humanChecked && (
+            <div className="mt-3 flex flex-wrap items-center gap-2.5 border-t border-slate-200 pt-3">
+              <span className="text-xs font-semibold text-slate-600">
+                Xác nhận nhanh:
+              </span>
+              <span className="rounded-md bg-white px-3 py-1.5 font-mono text-sm font-black text-slate-900 border border-slate-200">
+                {challenge.a} + {challenge.b} = ?
+              </span>
+              <input
+                type="number"
+                inputMode="numeric"
+                required
+                value={humanAnswer}
+                onChange={(e) => setHumanAnswer(e.target.value)}
+                placeholder="Nhập kết quả"
+                className="w-28 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-900 outline-none focus:border-[#C8102E]"
+              />
+              <button
+                type="button"
+                onClick={refreshChallenge}
+                title="Đổi phép tính khác"
+                className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-slate-300 hover:text-slate-800"
+              >
+                <RefreshCw size={14} />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {formState === "success" && (
+          <div className="flex items-center gap-3 rounded-md border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-700">
+            <CheckCircle2 size={18} className="shrink-0" /> {successMsg}
+          </div>
+        )}
+
+        {formState === "error" && (
+          <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-600">
+            {errorMsg}
+          </div>
+        )}
+
+        <div className="flex justify-center pt-2">
+          <button
+            type="submit"
+            disabled={formState === "loading"}
+            className="flex items-center justify-center gap-2.5 rounded-md bg-[#C8102E] px-10 py-4 text-xs font-bold uppercase tracking-wider text-white transition-all duration-300 hover:bg-slate-900 disabled:opacity-50"
+          >
+            {formState === "loading" && <Loader2 size={15} className="animate-spin" />}
+            {formState === "loading" ? "ĐANG GỬI..." : submitText}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
 }
