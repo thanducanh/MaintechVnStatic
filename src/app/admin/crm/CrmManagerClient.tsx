@@ -558,13 +558,14 @@ export default function CrmManagerClient({
       </div>
 
       {/* Tabs + Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-white p-3 shadow-2xs">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-lg bg-slate-100 p-1 text-xs font-semibold">
+      <div className="space-y-2.5 rounded-xl border border-slate-200/80 bg-white p-3 shadow-2xs">
+        {/* Row 1: Tabs left, Action buttons right */}
+        <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
+          <div className="grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-xs font-semibold sm:inline-flex">
             <button
               type="button"
               onClick={() => setActiveTab("contracts")}
-              className={`rounded-md px-3 py-1.5 transition-colors ${
+              className={`rounded-md px-3 py-1.5 text-center transition-colors ${
                 activeTab === "contracts" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
               }`}
             >
@@ -573,7 +574,7 @@ export default function CrmManagerClient({
             <button
               type="button"
               onClick={() => setActiveTab("customers")}
-              className={`rounded-md px-3 py-1.5 transition-colors ${
+              className={`rounded-md px-3 py-1.5 text-center transition-colors ${
                 activeTab === "customers" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
               }`}
             >
@@ -581,13 +582,47 @@ export default function CrmManagerClient({
             </button>
           </div>
 
-          <div className="relative min-w-[200px]">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
+            <Link
+              href="/admin/trash?tab=CRM_CONTRACT"
+              title="Xem hợp đồng CRM đã xóa trong 30 ngày"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-red-600 whitespace-nowrap"
+            >
+              <Trash2 size={13} /> Thùng rác
+            </Link>
+            <button
+              type="button"
+              onClick={() => openEmailModal()}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-100 whitespace-nowrap"
+            >
+              <Send size={13} /> Gửi Email CSKH
+            </button>
+            <button
+              type="button"
+              onClick={openNewCustomer}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            >
+              <Plus size={14} /> Thêm khách hàng
+            </button>
+            <button
+              type="button"
+              onClick={() => openNewContract()}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#C8102E] px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs hover:bg-[#a60d26] whitespace-nowrap"
+            >
+              <Plus size={14} /> Tạo hợp đồng
+            </button>
+          </div>
+        </div>
+
+        {/* Row 2: Full-width Search + Filters */}
+        <div className="flex flex-col gap-2 border-t border-slate-100 pt-2.5 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
             <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={activeTab === "contracts" ? "Tìm mã HĐ, khách hàng..." : "Tìm tên công ty, SĐT..."}
+              placeholder={activeTab === "contracts" ? "Tìm mã HĐ, khách hàng..." : "Tìm tên công ty, SĐT, email, người liên hệ..."}
               className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs text-slate-800 outline-none focus:border-[#C8102E] focus:bg-white"
             />
           </div>
@@ -596,7 +631,7 @@ export default function CrmManagerClient({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-[#C8102E]"
+              className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-[#C8102E] sm:w-auto sm:shrink-0"
             >
               <option value="all">Tất cả trạng thái</option>
               <option value="maintenance">Lịch bảo trì sắp tới (≤14 ngày)</option>
@@ -608,11 +643,11 @@ export default function CrmManagerClient({
               ))}
             </select>
           ) : (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:items-center">
               <select
                 value={industryFilter}
                 onChange={(e) => setIndustryFilter(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-[#C8102E]"
+                className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-[#C8102E] sm:w-auto"
               >
                 <option value="all">Tất cả ngành</option>
                 {allIndustryOptions.map((ind) => (
@@ -624,7 +659,7 @@ export default function CrmManagerClient({
               <select
                 value={infoFilter}
                 onChange={(e) => setInfoFilter(e.target.value as "all" | "complete" | "incomplete")}
-                className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold outline-none focus:border-[#C8102E] ${
+                className={`w-full rounded-lg border px-2.5 py-1.5 text-xs font-semibold outline-none focus:border-[#C8102E] sm:w-auto ${
                   infoFilter === "complete"
                     ? "border-emerald-300 bg-emerald-50 text-emerald-700"
                     : infoFilter === "incomplete"
@@ -638,37 +673,6 @@ export default function CrmManagerClient({
               </select>
             </div>
           )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/admin/trash?tab=CRM_CONTRACT"
-            title="Xem hợp đồng CRM đã xóa trong 30 ngày"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-red-600 whitespace-nowrap"
-          >
-            <Trash2 size={13} /> Thùng rác
-          </Link>
-          <button
-            type="button"
-            onClick={() => openEmailModal()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-100 whitespace-nowrap"
-          >
-            <Send size={13} /> Gửi Email CSKH
-          </button>
-          <button
-            type="button"
-            onClick={openNewCustomer}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-          >
-            <Plus size={14} /> Thêm khách hàng
-          </button>
-          <button
-            type="button"
-            onClick={() => openNewContract()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#C8102E] px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs hover:bg-[#a60d26] whitespace-nowrap"
-          >
-            <Plus size={14} /> Tạo hợp đồng
-          </button>
         </div>
       </div>
 
@@ -915,8 +919,9 @@ export default function CrmManagerClient({
       {activeTab === "customers" && (
         <div className="space-y-3">
           {/* Sticky Quick Bulk Selection & 1-Click Send All Bar */}
-          <div className="sticky top-14 z-20 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-sky-200 bg-sky-50/95 px-3.5 py-2.5 shadow-sm backdrop-blur-sm">
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <div className="sticky top-14 z-20 space-y-2 rounded-xl border border-sky-200 bg-sky-50/95 p-3 shadow-sm backdrop-blur-sm">
+            {/* Row 1: Select All left, Primary Send CTA right */}
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <button
                 type="button"
                 onClick={
@@ -925,7 +930,7 @@ export default function CrmManagerClient({
                     ? () => setSelectedCustomerIds([])
                     : selectFilteredCustomers
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-300 bg-white px-2.5 py-1.5 font-bold text-sky-800 hover:bg-sky-100"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs font-bold text-sky-800 hover:bg-sky-100 sm:w-auto"
               >
                 {selectedCustomerIds.length > 0 ? <CheckSquare size={14} /> : <Square size={14} />}
                 <span>
@@ -935,115 +940,121 @@ export default function CrmManagerClient({
                 </span>
               </button>
 
-              <span className="hidden text-sky-300 sm:inline">|</span>
-              <span className="hidden text-[11px] font-semibold text-sky-700 sm:inline">Theo ngành:</span>
               <button
                 type="button"
-                onClick={() => {
-                  setIndustryFilter("Cảng biển & Logistics");
-                  const ids = customers
-                    .filter((c) => c.industry === "Cảng biển & Logistics" && c.email?.includes("@"))
-                    .map((c) => c.id);
-                  setSelectedCustomerIds(ids);
-                }}
-                className={`rounded-md border px-2 py-1 text-[11px] font-bold transition ${
-                  industryFilter === "Cảng biển & Logistics"
-                    ? "border-sky-600 bg-sky-600 text-white"
-                    : "border-sky-200 bg-white text-slate-700 hover:border-sky-400"
-                }`}
+                onClick={() => openEmailModal()}
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#C8102E] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#a60d26] sm:w-auto"
               >
-                🚢 Cảng biển
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIndustryFilter("Nhà máy F&B");
-                  const ids = customers
-                    .filter((c) => c.industry === "Nhà máy F&B" && c.email?.includes("@"))
-                    .map((c) => c.id);
-                  setSelectedCustomerIds(ids);
-                }}
-                className={`rounded-md border px-2 py-1 text-[11px] font-bold transition ${
-                  industryFilter === "Nhà máy F&B"
-                    ? "border-emerald-600 bg-emerald-600 text-white"
-                    : "border-sky-200 bg-white text-slate-700 hover:border-emerald-400"
-                }`}
-              >
-                🏭 F&amp;B
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIndustryFilter("Công nghiệp nặng");
-                  const ids = customers
-                    .filter((c) => c.industry === "Công nghiệp nặng" && c.email?.includes("@"))
-                    .map((c) => c.id);
-                  setSelectedCustomerIds(ids);
-                }}
-                className={`rounded-md border px-2 py-1 text-[11px] font-bold transition ${
-                  industryFilter === "Công nghiệp nặng"
-                    ? "border-amber-600 bg-amber-600 text-white"
-                    : "border-sky-200 bg-white text-slate-700 hover:border-amber-400"
-                }`}
-              >
-                🏗️ Cầu trục
-              </button>
-              {industryFilter !== "all" && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIndustryFilter("all");
-                    setSelectedCustomerIds([]);
-                  }}
-                  className="rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800"
-                >
-                  Tất cả ngành
-                </button>
-              )}
-
-              <span className="hidden text-sky-300 xl:inline">|</span>
-              <button
-                type="button"
-                onClick={() => selectRegionCustomers("KH-MN")}
-                className="rounded-md border border-sky-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-sky-400 hover:text-sky-700"
-              >
-                Miền Nam
-              </button>
-              <button
-                type="button"
-                onClick={() => selectRegionCustomers("KH-CM")}
-                className="rounded-md border border-sky-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-sky-400 hover:text-sky-700"
-              >
-                Cái Mép
-              </button>
-              <button
-                type="button"
-                onClick={() => selectRegionCustomers("KH-MT")}
-                className="rounded-md border border-sky-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-sky-400 hover:text-sky-700"
-              >
-                Miền Trung
-              </button>
-              <button
-                type="button"
-                onClick={() => selectRegionCustomers("KH-MB")}
-                className="rounded-md border border-sky-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-sky-400 hover:text-sky-700"
-              >
-                Miền Bắc
+                <Send size={13} />
+                <span>
+                  {selectedCustomerIds.length > 0
+                    ? `Gửi Email cho ${selectedCustomerIds.length} khách đã chọn`
+                    : `Gửi Email toàn bộ (${filteredCustomers.filter((c) => c.email?.includes("@")).length} khách)`}
+                </span>
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => openEmailModal()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#C8102E] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#a60d26]"
-            >
-              <Send size={13} />
-              <span>
-                {selectedCustomerIds.length > 0
-                  ? `Gửi Email cho ${selectedCustomerIds.length} khách đã chọn`
-                  : `Gửi Email toàn bộ (${filteredCustomers.filter((c) => c.email?.includes("@")).length} khách)`}
-              </span>
-            </button>
+            {/* Row 2: Industry pills left, Region pills right */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-sky-200/70 pt-2 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-sky-700">Ngành:</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIndustryFilter("Cảng biển & Logistics");
+                    const ids = customers
+                      .filter((c) => c.industry === "Cảng biển & Logistics" && c.email?.includes("@"))
+                      .map((c) => c.id);
+                    setSelectedCustomerIds(ids);
+                  }}
+                  className={`rounded-md border px-2 py-1 text-[11px] font-bold transition ${
+                    industryFilter === "Cảng biển & Logistics"
+                      ? "border-sky-600 bg-sky-600 text-white"
+                      : "border-sky-200 bg-white text-slate-700 hover:border-sky-400"
+                  }`}
+                >
+                  🚢 Cảng biển
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIndustryFilter("Nhà máy F&B");
+                    const ids = customers
+                      .filter((c) => c.industry === "Nhà máy F&B" && c.email?.includes("@"))
+                      .map((c) => c.id);
+                    setSelectedCustomerIds(ids);
+                  }}
+                  className={`rounded-md border px-2 py-1 text-[11px] font-bold transition ${
+                    industryFilter === "Nhà máy F&B"
+                      ? "border-emerald-600 bg-emerald-600 text-white"
+                      : "border-sky-200 bg-white text-slate-700 hover:border-emerald-400"
+                  }`}
+                >
+                  🏭 F&amp;B
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIndustryFilter("Công nghiệp nặng");
+                    const ids = customers
+                      .filter((c) => c.industry === "Công nghiệp nặng" && c.email?.includes("@"))
+                      .map((c) => c.id);
+                    setSelectedCustomerIds(ids);
+                  }}
+                  className={`rounded-md border px-2 py-1 text-[11px] font-bold transition ${
+                    industryFilter === "Công nghiệp nặng"
+                      ? "border-amber-600 bg-amber-600 text-white"
+                      : "border-sky-200 bg-white text-slate-700 hover:border-amber-400"
+                  }`}
+                >
+                  🏗️ Cầu trục
+                </button>
+                {industryFilter !== "all" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIndustryFilter("all");
+                      setSelectedCustomerIds([]);
+                    }}
+                    className="rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800"
+                  >
+                    Tất cả
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-sky-700">Khu vực:</span>
+                <button
+                  type="button"
+                  onClick={() => selectRegionCustomers("KH-MN")}
+                  className="rounded-md border border-sky-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-sky-400 hover:text-sky-700"
+                >
+                  Miền Nam
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectRegionCustomers("KH-CM")}
+                  className="rounded-md border border-sky-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-sky-400 hover:text-sky-700"
+                >
+                  Cái Mép
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectRegionCustomers("KH-MT")}
+                  className="rounded-md border border-sky-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-sky-400 hover:text-sky-700"
+                >
+                  Miền Trung
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectRegionCustomers("KH-MB")}
+                  className="rounded-md border border-sky-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-sky-400 hover:text-sky-700"
+                >
+                  Miền Bắc
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Mobile & iPad Customer Cards */}
