@@ -98,6 +98,26 @@ function daysUntil(dateStr: string | null): number | null {
   return Math.ceil((d - Date.now()) / (24 * 60 * 60 * 1000));
 }
 
+function renderTextWithLinks(text: string) {
+  const parts = text.split(/(https?:\/\/[^\s•,]+)/g);
+  return parts.map((part, idx) =>
+    /^https?:\/\//i.test(part) ? (
+      <a
+        key={idx}
+        href={part}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => e.stopPropagation()}
+        className="font-semibold text-sky-600 underline decoration-sky-300 underline-offset-2 hover:text-[#C8102E]"
+      >
+        {part}
+      </a>
+    ) : (
+      <span key={idx}>{part}</span>
+    )
+  );
+}
+
 const EMPTY_CUSTOMER = {
   id: undefined as number | undefined,
   code: "",
@@ -1012,7 +1032,7 @@ export default function CrmManagerClient({
                   </div>
                   {(parsed.meta.coopNote || lastMail) && (
                     <div className="rounded-lg border border-emerald-100 bg-emerald-50/40 px-3 py-1.5 text-[11px] text-slate-700 space-y-0.5">
-                      {parsed.meta.coopNote && <div>📝 {parsed.meta.coopNote}</div>}
+                      {parsed.meta.coopNote && <div>📝 {renderTextWithLinks(parsed.meta.coopNote)}</div>}
                       {lastMail && (
                         <div className="text-[10px] text-sky-700 font-medium">
                           ✉️ Gửi mail gần nhất: {new Date(lastMail.date).toLocaleDateString("vi-VN")} ({lastMail.mode === "ERP_SMTP" ? "ERP" : "Gmail tay"})
@@ -1131,7 +1151,7 @@ export default function CrmManagerClient({
                           {c.address && <div className="mt-0.5 text-xs text-slate-400 truncate max-w-md">{c.address}</div>}
                           {parsed.meta.coopNote && (
                             <div className="mt-0.5 text-[11px] font-medium text-emerald-700 truncate max-w-md">
-                              📝 {parsed.meta.coopNote}
+                              📝 {renderTextWithLinks(parsed.meta.coopNote)}
                             </div>
                           )}
                           {lastMail && (

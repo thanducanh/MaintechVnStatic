@@ -10,6 +10,7 @@ import { getPublicExpertTeam } from "@/actions/staff";
 const OurHistory = dynamic(() => import("@/components/OurHistory"));
 const CompanyCapabilities = dynamic(() => import("@/components/CompanyCapabilities"));
 const OurExpertTeam = dynamic(() => import("@/components/OurExpertTeam"));
+const CompanyIntroVideo = dynamic(() => import("@/components/CompanyIntroVideo"));
 const CaseStudiesSection = dynamic(() => import("@/components/CaseStudiesSection"));
 const NewsSection = dynamic(() => import("@/components/NewsSection"));
 const PartnersStrip = dynamic(() => import("@/components/PartnersStrip"));
@@ -85,6 +86,9 @@ export default async function Home() {
             
             {/* GIỚI THIỆU NHANH (Mission) */}
             {showIntro && <Mission aboutData={aboutData} config={config?.intro ? { intro: config.intro } : undefined} homeImageUrl={(aboutData as any)?.imageUrl || null} />}
+
+            {/* VIDEO GIỚI THIỆU DOANH NGHIỆP (48 GIÂY) */}
+            <CompanyIntroVideo />
 
             {/* DỊCH VỤ */}
             {showServices && <Services services={activeServices} config={config?.services ? { services: config.services } : undefined} />}
