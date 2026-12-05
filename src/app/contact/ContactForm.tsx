@@ -73,6 +73,10 @@ export default function ContactForm({
     const formEl = e.currentTarget;
     const fd = new FormData(formEl);
 
+    const companyVal = String(fd.get("company") || "").trim();
+    const serviceTypeVal = String(fd.get("service_type") || "").trim();
+    const combinedInterest = [serviceTypeVal, companyVal].filter(Boolean).join(" — ");
+
     try {
       const res = await fetch("/api/public-contact", {
         method: "POST",
@@ -81,7 +85,7 @@ export default function ContactForm({
           name: String(fd.get("name") || ""),
           email: String(fd.get("email") || ""),
           phone: String(fd.get("phone") || ""),
-          service_interest: String(fd.get("service_interest") || ""),
+          service_interest: combinedInterest,
           message: String(fd.get("message") || ""),
           website_url: honeypot,
           humanChecked,
@@ -170,11 +174,41 @@ export default function ContactForm({
             className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
           />
           <input
-            name="service_interest"
-            placeholder="Công ty / Dịch vụ quan tâm (RTG, F&B, Cầu trục...)"
+            name="company"
+            placeholder="Tên công ty / Cảng / Nhà máy"
             className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
           />
         </div>
+
+        <select
+          name="service_type"
+          required
+          defaultValue=""
+          className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all focus:border-[#C8102E] focus:bg-white"
+        >
+          <option value="" disabled>
+            Chọn nhu cầu / Loại dịch vụ quan tâm *
+          </option>
+          <option value="Bảo trì định kỳ (AMC) — Cảng biển / Nhà máy">
+            Bảo trì định kỳ (AMC) — Cảng biển / Nhà máy
+          </option>
+          <option value="Ứng cứu & Sửa chữa sự cố khẩn cấp 24/7">
+            Ứng cứu &amp; Sửa chữa sự cố khẩn cấp 24/7
+          </option>
+          <option value="Cung cấp & Thay thế phụ tùng OEM chính hãng">
+            Cung cấp &amp; Thay thế phụ tùng OEM chính hãng
+          </option>
+          <option value="Khảo sát, Đại tu & Nâng cấp (PLC / Biến tần / Spreader)">
+            Khảo sát, Đại tu &amp; Nâng cấp (PLC / Biến tần / Spreader)
+          </option>
+          <option value="Lắp đặt & Hiệu chuẩn thiết bị nâng hạ / Cầu trục">
+            Lắp đặt &amp; Hiệu chuẩn thiết bị nâng hạ / Cầu trục
+          </option>
+          <option value="Yêu cầu Hồ sơ năng lực & Hợp tác nhà thầu">
+            Yêu cầu Hồ sơ năng lực &amp; Hợp tác nhà thầu
+          </option>
+          <option value="Khác">Yêu cầu kỹ thuật khác</option>
+        </select>
 
         <textarea
           name="message"

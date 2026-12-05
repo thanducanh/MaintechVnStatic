@@ -65,6 +65,7 @@ export default function Footer({ config, contactData }: { config?: any; contactD
     const navigation = [
         { label: isVN ? "Về chúng tôi" : "About us", href: "/about" },
         { label: isVN ? "Dịch vụ" : "Services", href: "/services" },
+        { label: isVN ? "Hồ sơ năng lực (PDF)" : "Company Profile (PDF)", href: "/profile" },
         { label: isVN ? "Tin tức" : "News", href: "/news" },
         { label: isVN ? "Liên hệ" : "Contact", href: "/contact" },
     ];
@@ -103,7 +104,21 @@ export default function Footer({ config, contactData }: { config?: any; contactD
                         <div className="mt-7 space-y-4"><a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-3 text-sm text-slate-300 transition-colors hover:text-[#C8102E]"><Phone size={18} className="text-[#C8102E]" />{phone}</a><a href={`mailto:${email}`} className="flex items-center gap-3 break-all text-sm text-slate-300 transition-colors hover:text-[#C8102E]"><Mail size={18} className="shrink-0 text-[#C8102E]" />{email}</a></div>
                     </div>
                 </div>
-                <div className="mt-14 flex w-full flex-col items-center justify-center gap-2 border-t border-slate-800 py-6 text-center text-slate-500"><p className="text-[11px] uppercase tracking-wider">© {footer.copyright_year || "2026"} MAINTECH VIETNAM. {isVN ? "MỌI QUYỀN ĐƯỢC BẢO LƯU." : "ALL RIGHTS RESERVED."}</p><p className="text-[10px] uppercase tracking-wider text-slate-600">{isVN ? `MST: ${footer.tax_id || "3702888448"} | Đại diện: ${footer.representative_vi || "Nguyễn Đình Thanh"}` : `Tax ID: ${footer.tax_id || "3702888448"} | Representative: ${footer.representative_en || "Nguyen Dinh Thanh"}`}</p></div>
+                <div className="mt-14 flex w-full flex-col items-center justify-between gap-3 border-t border-slate-800 py-6 text-center text-slate-400 md:flex-row md:text-left">
+                    <div className="space-y-1">
+                        <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                            © {footer.copyright_year || "2026"} MAINTECH VIETNAM. {isVN ? "MỌI QUYỀN ĐƯỢC BẢO LƯU." : "ALL RIGHTS RESERVED."}
+                        </p>
+                        <p className="text-[11px] uppercase tracking-wider text-slate-500">
+                            {isVN ? `MST: ${footer.tax_id || "3702888448"} | Đại diện: ${footer.representative_vi || "Nguyễn Đình Thanh"}` : `Tax ID: ${footer.tax_id || "3702888448"} | Representative: ${footer.representative_en || "Nguyen Dinh Thanh"}`}
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] font-semibold uppercase tracking-widest text-slate-500 md:justify-end">
+                        <span className="text-slate-400">OEM: KALMAR • KONECRANES • BROMMA</span>
+                        <span className="hidden sm:inline text-slate-700">|</span>
+                        <span>{isVN ? "AN TOÀN HSE • ỨNG CỨU 24/7 (< 2 GIỜ)" : "HSE COMPLIANT • 24/7 RESPONSE (< 2 HRS)"}</span>
+                    </div>
+                </div>
             </div>
         </footer>
     );
