@@ -1,7 +1,7 @@
 // 📍 File: src/app/contact/ContactForm.tsx
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Loader2, ShieldCheck, RefreshCw } from "lucide-react";
 
 interface ContactFormProps {
@@ -9,12 +9,6 @@ interface ContactFormProps {
   subtitle: string;
   submitText: string;
   successMsg: string;
-}
-
-function createChallenge() {
-  const a = Math.floor(Math.random() * 8) + 2; // 2..9
-  const b = Math.floor(Math.random() * 8) + 1; // 1..8
-  return { a, b };
 }
 
 export default function ContactForm({
@@ -26,22 +20,36 @@ export default function ContactForm({
   const [formState, setFormState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
-  // 4-Layer Anti-Spam State
-  const mountedAtRef = useRef<number>(Date.now());
+  // 4-Layer HMAC-Signed Anti-Spam State
   const [honeypot, setHoneypot] = useState("");
   const [humanChecked, setHumanChecked] = useState(false);
-  const [challenge, setChallenge] = useState<{ a: number; b: number }>({ a: 3, b: 5 });
+  const [challenge, setChallenge] = useState<{ a: number; b: number; token: string }>({
+    a: 0,
+    b: 0,
+    token: "",
+  });
+  const [loadingChallenge, setLoadingChallenge] = useState(false);
   const [humanAnswer, setHumanAnswer] = useState("");
 
-  useEffect(() => {
-    mountedAtRef.current = Date.now();
-    setChallenge(createChallenge());
+  const fetchChallenge = useCallback(async () => {
+    setLoadingChallenge(true);
+    try {
+      const res = await fetch("/api/public-contact", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        setChallenge({ a: Number(data.a), b: Number(data.b), token: String(data.token || "") });
+        setHumanAnswer("");
+      }
+    } catch {
+      // ignore transient network errors
+    } finally {
+      setLoadingChallenge(false);
+    }
   }, []);
 
-  const refreshChallenge = () => {
-    setChallenge(createChallenge());
-    setHumanAnswer("");
-  };
+  useEffect(() => {
+    fetchChallenge();
+  }, [fetchChallenge]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -53,10 +61,10 @@ export default function ContactForm({
       return;
     }
 
-    if (Number(humanAnswer.trim()) !== challenge.a + challenge.b) {
+    if (!challenge.token || Number(humanAnswer.trim()) !== challenge.a + challenge.b) {
       setFormState("error");
       setErrorMsg(
-        `Kết quả phép tính xác thực chưa đúng (${challenge.a} + ${challenge.b} = ?). Vui lòng nhập lại!`
+        `Kết quả xác thực chưa đúng (${challenge.a} + ${challenge.b} = ?). Vui lòng nhập lại!`
       );
       return;
     }
@@ -75,13 +83,10 @@ export default function ContactForm({
           phone: String(fd.get("phone") || ""),
           service_interest: String(fd.get("service_interest") || ""),
           message: String(fd.get("message") || ""),
-          // Anti-spam signals
           website_url: honeypot,
-          elapsedMs: Date.now() - mountedAtRef.current,
           humanChecked,
-          challengeA: challenge.a,
-          challengeB: challenge.b,
-          humanAnswer: Number(humanAnswer.trim()),
+          challengeToken: challenge.token,
+          humanAnswer: humanAnswer.trim(),
         }),
       });
 
@@ -89,6 +94,7 @@ export default function ContactForm({
       if (!res.ok || !data.success) {
         setFormState("error");
         setErrorMsg(data.error || "Không thể gửi yêu cầu. Vui lòng thử lại!");
+        fetchChallenge();
         return;
       }
 
@@ -96,8 +102,7 @@ export default function ContactForm({
       formEl.reset();
       setHumanChecked(false);
       setHumanAnswer("");
-      setChallenge(createChallenge());
-      mountedAtRef.current = Date.now();
+      fetchChallenge();
       setTimeout(() => setFormState("idle"), 8000);
     } catch {
       setFormState("error");
@@ -179,7 +184,7 @@ export default function ContactForm({
           className="w-full resize-none rounded-md border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
         />
 
-        {/* Lớp 4: Khung Xác thực "Tôi không phải là người máy" (không cần chọn ảnh phiền phức) */}
+        {/* Lớp 4: Khung Xác thực ký mã HMAC-SHA256 từ máy chủ */}
         <div className="rounded-xl border border-slate-200 bg-slate-50/90 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="flex cursor-pointer select-none items-center gap-3">
@@ -196,7 +201,7 @@ export default function ContactForm({
 
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
               <ShieldCheck size={16} className="text-emerald-600" />
-              <span>Anti-Spam Bảo mật</span>
+              <span>Bảo mật HMAC Anti-Spam</span>
             </div>
           </div>
 
@@ -205,25 +210,26 @@ export default function ContactForm({
               <span className="text-xs font-semibold text-slate-600">
                 Xác nhận nhanh:
               </span>
-              <span className="rounded-md bg-white px-3 py-1.5 font-mono text-sm font-black text-slate-900 border border-slate-200">
-                {challenge.a} + {challenge.b} = ?
+              <span className="rounded-md border border-slate-200 bg-white px-3 py-1.5 font-mono text-sm font-black text-slate-900">
+                {loadingChallenge || !challenge.token ? "..." : `${challenge.a} + ${challenge.b} = ?`}
               </span>
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
+                pattern="[0-9]*"
                 required
                 value={humanAnswer}
-                onChange={(e) => setHumanAnswer(e.target.value)}
+                onChange={(e) => setHumanAnswer(e.target.value.replace(/[^\d]/g, ""))}
                 placeholder="Nhập kết quả"
-                className="w-28 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-900 outline-none focus:border-[#C8102E]"
+                className="w-36 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-900 outline-none focus:border-[#C8102E]"
               />
               <button
                 type="button"
-                onClick={refreshChallenge}
+                onClick={fetchChallenge}
                 title="Đổi phép tính khác"
                 className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-500 hover:border-slate-300 hover:text-slate-800"
               >
-                <RefreshCw size={14} />
+                <RefreshCw size={14} className={loadingChallenge ? "animate-spin" : ""} />
               </button>
             </div>
           )}
