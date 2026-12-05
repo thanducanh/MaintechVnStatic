@@ -184,8 +184,8 @@ export default function ContactForm({
           className="w-full resize-none rounded-md border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
         />
 
-        {/* Lớp 4: Khung Xác thực ký mã HMAC-SHA256 từ máy chủ */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50/90 p-4">
+        {/* Khung Xác thực bảo mật chuẩn doanh nghiệp */}
+        <div className="rounded-lg border border-slate-200 bg-white px-4 py-3.5 shadow-2xs">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="flex cursor-pointer select-none items-center gap-3">
               <input
@@ -194,14 +194,14 @@ export default function ContactForm({
                 onChange={(e) => setHumanChecked(e.target.checked)}
                 className="h-5 w-5 cursor-pointer rounded border-slate-300 accent-[#C8102E]"
               />
-              <span className="text-sm font-bold text-slate-800">
+              <span className="text-sm font-semibold text-slate-800">
                 Tôi không phải là người máy
               </span>
             </label>
 
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
               <ShieldCheck size={16} className="text-emerald-600" />
-              <span>Bảo mật HMAC Anti-Spam</span>
+              <span>Xác thực bảo mật</span>
             </div>
           </div>
 
