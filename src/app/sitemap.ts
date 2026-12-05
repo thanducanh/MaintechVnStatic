@@ -2,16 +2,17 @@ import { MetadataRoute } from 'next'
 import { articles, services, products } from "@/data/site-content"
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://maintechvn.com'
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://maintechvn.com.vn').replace(/\/$/, '')
 
   // Static routes
   const staticRoutes = [
     '',
     '/about',
-    '/contact',
-    '/products',
     '/services',
+    '/products',
+    '/profile',
     '/news',
+    '/contact',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),

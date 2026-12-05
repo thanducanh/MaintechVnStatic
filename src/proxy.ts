@@ -19,9 +19,10 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const appMode = (process.env.APP_MODE || "all").toLowerCase();
 
-  // Mode 1: PUBLIC SERVER (Port 3001 / Cloudflare Tunnel)
+  // Mode 1: PUBLIC SERVER (Port 3001 / Vercel 24/7 Public Web)
   // Completely hide and block /admin and /api/admin with 404 Not Found
-  if (appMode === "public") {
+  const isPublicOnly = appMode === "public" || process.env.VERCEL === "1";
+  if (isPublicOnly) {
     if (path === "/admin" || path.startsWith("/admin/") || path === "/api/admin" || path.startsWith("/api/admin/")) {
       return new NextResponse("Not Found", {
         status: 404,

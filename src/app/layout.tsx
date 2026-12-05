@@ -26,8 +26,10 @@ const interFont = Inter({
     display: "swap",
 });
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://maintechvn.com.vn").replace(/\/$/, "");
+
 export const metadata: Metadata = {
-    metadataBase: new URL("https://maintechvn.com"),
+    metadataBase: new URL(SITE_URL),
     title: {
         default: "Maintech Vietnam | Thiết Bị Kỹ Thuật Công Nghiệp",
         template: "%s | Maintech Vietnam",
@@ -57,7 +59,7 @@ export const metadata: Metadata = {
     openGraph: {
         type: "website",
         locale: "vi_VN",
-        url: "https://maintechvn.com",
+        url: SITE_URL,
         siteName: "Maintech Vietnam",
         title: "Maintech Vietnam | Thiết Bị Kỹ Thuật Công Nghiệp",
         description: "Cung cấp thiết bị kỹ thuật công nghiệp, dịch vụ bảo trì, sửa chữa và giải pháp toàn diện cho doanh nghiệp Việt Nam.",
