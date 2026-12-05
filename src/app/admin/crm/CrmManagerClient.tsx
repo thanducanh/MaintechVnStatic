@@ -103,6 +103,18 @@ function daysUntil(dateStr: string | null): number | null {
   return Math.ceil((d - Date.now()) / (24 * 60 * 60 * 1000));
 }
 
+function getCustomerCompleteness(c: CustomerDTO) {
+  const missing: string[] = [];
+  if (!c.contactPerson?.trim()) missing.push("Người LH");
+  if (!c.phone?.trim()) missing.push("SĐT");
+  if (!c.email?.trim()) missing.push("Email");
+  if (!c.address?.trim()) missing.push("Địa chỉ");
+  return {
+    isComplete: missing.length === 0,
+    missing,
+  };
+}
+
 function renderTextWithLinks(text: string) {
   const parts = text.split(/(https?:\/\/[^\s•,]+)/g);
   return parts.map((part, idx) =>
@@ -177,6 +189,7 @@ export default function CrmManagerClient({
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [industryFilter, setIndustryFilter] = useState("all");
+  const [infoFilter, setInfoFilter] = useState<"all" | "complete" | "incomplete">("all");
 
   // Customer modal
   const [custModalOpen, setCustModalOpen] = useState(false);
@@ -282,10 +295,25 @@ export default function CrmManagerClient({
     });
   }, [contracts, search, statusFilter]);
 
+  const infoStats = useMemo(() => {
+    let complete = 0;
+    let incomplete = 0;
+    for (const c of customers) {
+      if (getCustomerCompleteness(c).isComplete) complete += 1;
+      else incomplete += 1;
+    }
+    return { complete, incomplete };
+  }, [customers]);
+
   const filteredCustomers = useMemo(() => {
     const q = search.trim().toLowerCase();
     return customers.filter((c) => {
       if (industryFilter !== "all" && c.industry !== industryFilter) return false;
+      if (infoFilter !== "all") {
+        const { isComplete } = getCustomerCompleteness(c);
+        if (infoFilter === "complete" && !isComplete) return false;
+        if (infoFilter === "incomplete" && isComplete) return false;
+      }
       if (q) {
         const parsed = parseCustomerNotes(c.notes);
         const extraHay = (parsed.meta.extraContacts || [])
@@ -299,7 +327,7 @@ export default function CrmManagerClient({
       }
       return true;
     });
-  }, [customers, search, industryFilter]);
+  }, [customers, search, industryFilter, infoFilter]);
 
   const allIndustryOptions = useMemo(() => {
     const set = new Set<string>(INDUSTRIES.filter((i) => i !== "Khác"));
@@ -580,18 +608,35 @@ export default function CrmManagerClient({
               ))}
             </select>
           ) : (
-            <select
-              value={industryFilter}
-              onChange={(e) => setIndustryFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-[#C8102E]"
-            >
-              <option value="all">Tất cả ngành</option>
-              {allIndustryOptions.map((ind) => (
-                <option key={ind} value={ind}>
-                  {ind}
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={industryFilter}
+                onChange={(e) => setIndustryFilter(e.target.value)}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-[#C8102E]"
+              >
+                <option value="all">Tất cả ngành</option>
+                {allIndustryOptions.map((ind) => (
+                  <option key={ind} value={ind}>
+                    {ind}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={infoFilter}
+                onChange={(e) => setInfoFilter(e.target.value as "all" | "complete" | "incomplete")}
+                className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold outline-none focus:border-[#C8102E] ${
+                  infoFilter === "complete"
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-700"
+                    : infoFilter === "incomplete"
+                    ? "border-amber-300 bg-amber-50 text-amber-700"
+                    : "border-slate-200 bg-white text-slate-700"
+                }`}
+              >
+                <option value="all">Hồ sơ: Tất cả ({customers.length})</option>
+                <option value="complete">✓ Đã đủ thông tin ({infoStats.complete})</option>
+                <option value="incomplete">⚠ Chưa đủ thông tin ({infoStats.incomplete})</option>
+              </select>
+            </div>
           )}
         </div>
 
@@ -1014,6 +1059,7 @@ export default function CrmManagerClient({
                 const totalCoop = ctCount + parsed.meta.pastCoopCount;
                 const lastMail = parsed.meta.emailLogs[0];
                 const isSelected = selectedCustomerIds.includes(c.id);
+                const completeness = getCustomerCompleteness(c);
                 return (
                 <div key={c.id} className={`rounded-xl border p-4 shadow-2xs space-y-2.5 transition ${isSelected ? "border-sky-400 bg-sky-50/40 ring-1 ring-sky-200" : "border-slate-200 bg-white"}`}>
                   <div className="flex items-start justify-between gap-2">
@@ -1027,7 +1073,18 @@ export default function CrmManagerClient({
                         {isSelected ? <CheckSquare size={18} /> : <Square size={18} className="text-slate-400" />}
                       </button>
                       <div className="min-w-0">
-                        <div className="text-sm font-bold text-slate-900">{c.companyName}</div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-sm font-bold text-slate-900">{c.companyName}</span>
+                          {completeness.isComplete ? (
+                            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                              ✓ Đủ thông tin
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                              Thiếu: {completeness.missing.join(", ")}
+                            </span>
+                          )}
+                        </div>
                         <div className="mt-0.5 text-xs text-slate-500">
                           {c.industry || "Khác"}{c.taxCode ? ` • MST: ${c.taxCode}` : ""}
                         </div>
@@ -1153,6 +1210,7 @@ export default function CrmManagerClient({
                     const totalCoop = ctCount + parsed.meta.pastCoopCount;
                     const lastMail = parsed.meta.emailLogs[0];
                     const isSelected = selectedCustomerIds.includes(c.id);
+                    const completeness = getCustomerCompleteness(c);
                     return (
                       <tr key={c.id} className={`transition-colors ${isSelected ? "bg-sky-50/60" : "hover:bg-slate-50/70"}`}>
                         <td className="px-3 py-3 text-center">
@@ -1166,11 +1224,20 @@ export default function CrmManagerClient({
                           </button>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <span className="font-semibold text-slate-900">{c.companyName}</span>
                             {c.code && (
                               <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-mono font-semibold text-slate-600">
                                 {c.code}
+                              </span>
+                            )}
+                            {completeness.isComplete ? (
+                              <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                                ✓ Đủ thông tin
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                                Thiếu: {completeness.missing.join(", ")}
                               </span>
                             )}
                           </div>
