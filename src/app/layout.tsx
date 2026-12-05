@@ -6,6 +6,7 @@ import { Toaster } from "react-hot-toast";
 import { LanguageProvider } from "@/context/LanguageContext";
 import ContactBubble from "@/components/ContactBubble";
 import { HeartbeatTracker } from "@/components/common/HeartbeatTracker";
+import ClarityTracker from "@/components/common/ClarityTracker";
 import CallClickTracker from "@/components/common/CallClickTracker";
 import LanguageSelectOverlay from "@/components/common/LanguageSelectOverlay";
 import PublicShell from "@/components/PublicShell";
@@ -123,6 +124,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <LanguageProvider>
                     <Toaster position="top-right" />
                     <HeartbeatTracker type="PUBLIC_WEB" />
+                    <ClarityTracker />
                     <LanguageSelectOverlay />
                     <PublicShell
                         siteLogo={siteConfig.logo}
