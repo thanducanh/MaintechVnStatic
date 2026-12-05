@@ -24,7 +24,12 @@ import {
   CheckSquare,
   Square,
 } from "lucide-react";
-import { parseCustomerNotes, serializeCustomerNotes, type CrmEmailLog } from "@/lib/crm-meta";
+import {
+  parseCustomerNotes,
+  serializeCustomerNotes,
+  type CrmEmailLog,
+  type CrmExtraContact,
+} from "@/lib/crm-meta";
 import CrmEmailModal from "./CrmEmailModal";
 
 export interface CustomerDTO {
@@ -133,6 +138,7 @@ const EMPTY_CUSTOMER = {
   pastCoopCount: 0,
   coopNote: "",
   emailLogs: [] as CrmEmailLog[],
+  extraContacts: [] as CrmExtraContact[],
 };
 
 const EMPTY_CONTRACT = {
@@ -281,7 +287,11 @@ export default function CrmManagerClient({
     return customers.filter((c) => {
       if (industryFilter !== "all" && c.industry !== industryFilter) return false;
       if (q) {
-        const hay = [c.code, c.companyName, c.contactPerson, c.phone, c.email, c.address]
+        const parsed = parseCustomerNotes(c.notes);
+        const extraHay = (parsed.meta.extraContacts || [])
+          .flatMap((ec) => [ec.name, ec.phone, ec.email])
+          .filter(Boolean);
+        const hay = [c.code, c.companyName, c.contactPerson, c.phone, c.email, c.address, ...extraHay]
           .filter(Boolean)
           .join(" ")
           .toLowerCase();
@@ -324,6 +334,7 @@ export default function CrmManagerClient({
       pastCoopCount: parsed.meta.pastCoopCount,
       coopNote: parsed.meta.coopNote,
       emailLogs: parsed.meta.emailLogs,
+      extraContacts: parsed.meta.extraContacts || [],
     });
     setCustModalOpen(true);
   };
@@ -339,6 +350,7 @@ export default function CrmManagerClient({
       pastCoopCount: Number(custForm.pastCoopCount) || 0,
       coopNote: custForm.coopNote || "",
       emailLogs: custForm.emailLogs || [],
+      extraContacts: custForm.extraContacts || [],
     });
 
     setSavingCust(true);
@@ -1040,13 +1052,27 @@ export default function CrmManagerClient({
                       )}
                     </div>
                   )}
-                  {(c.contactPerson || c.phone || c.email) && (
-                    <div className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 space-y-0.5">
-                      {c.contactPerson && <div className="font-semibold text-slate-800">{c.contactPerson}</div>}
-                      <div className="flex flex-wrap gap-x-3 text-[11px] text-slate-500">
-                        {c.phone && <span>{c.phone}</span>}
-                        {c.email && <span>{c.email}</span>}
-                      </div>
+                  {(c.contactPerson || c.phone || c.email || (parsed.meta.extraContacts && parsed.meta.extraContacts.length > 0)) && (
+                    <div className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600 space-y-1.5">
+                      {(c.contactPerson || c.phone || c.email) && (
+                        <div className="space-y-0.5">
+                          {c.contactPerson && <div className="font-semibold text-slate-800">{c.contactPerson}</div>}
+                          <div className="flex flex-wrap gap-x-3 text-[11px] text-slate-500">
+                            {c.phone && <span>{c.phone}</span>}
+                            {c.email && <span>{c.email}</span>}
+                          </div>
+                        </div>
+                      )}
+                      {parsed.meta.extraContacts && parsed.meta.extraContacts.length > 0 && (
+                        <div className="border-t border-slate-200/70 pt-1.5 space-y-1">
+                          {parsed.meta.extraContacts.map((ec, idx) => (
+                            <div key={idx} className="text-[11px] text-slate-500">
+                              {ec.name && <span className="font-semibold text-slate-700">{ec.name}: </span>}
+                              {[ec.phone, ec.email].filter(Boolean).join(" • ")}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
                   <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-slate-100 pt-2">
@@ -1181,6 +1207,27 @@ export default function CrmManagerClient({
                               </span>
                             )}
                           </div>
+                          {parsed.meta.extraContacts && parsed.meta.extraContacts.length > 0 && (
+                            <div className="mt-1.5 space-y-1 border-t border-slate-100 pt-1.5">
+                              {parsed.meta.extraContacts.map((ec, idx) => (
+                                <div key={idx} className="text-[11px] text-slate-500">
+                                  {ec.name && <span className="font-semibold text-slate-700">{ec.name}</span>}
+                                  <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
+                                    {ec.phone && (
+                                      <span className="inline-flex items-center gap-1">
+                                        <Phone size={10} /> {ec.phone}
+                                      </span>
+                                    )}
+                                    {ec.email && (
+                                      <span className="inline-flex items-center gap-1">
+                                        <Mail size={10} /> {ec.email}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </td>
 
                         <td className="px-3 py-3 text-center whitespace-nowrap">
@@ -1318,37 +1365,127 @@ export default function CrmManagerClient({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Người liên hệ</label>
-                  <input
-                    type="text"
-                    value={custForm.contactPerson}
-                    onChange={(e) => setCustForm((p) => ({ ...p, contactPerson: e.target.value }))}
-                    placeholder="Anh/Chị phụ trách kỹ thuật"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#C8102E]"
-                  />
+              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-700">
+                    Thông tin liên hệ chính
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCustForm((p) => ({
+                        ...p,
+                        extraContacts: [...p.extraContacts, { name: "", phone: "", email: "" }],
+                      }))
+                    }
+                    className="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-sky-700 hover:bg-sky-50"
+                  >
+                    <Plus size={12} /> Thêm người liên hệ / SĐT
+                  </button>
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Số điện thoại</label>
-                  <input
-                    type="text"
-                    value={custForm.phone}
-                    onChange={(e) => setCustForm((p) => ({ ...p, phone: e.target.value }))}
-                    placeholder="09xx xxx xxx"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#C8102E]"
-                  />
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">Người liên hệ</label>
+                    <input
+                      type="text"
+                      value={custForm.contactPerson}
+                      onChange={(e) => setCustForm((p) => ({ ...p, contactPerson: e.target.value }))}
+                      placeholder="Anh/Chị phụ trách kỹ thuật"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#C8102E]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">Số điện thoại</label>
+                    <input
+                      type="text"
+                      value={custForm.phone}
+                      onChange={(e) => setCustForm((p) => ({ ...p, phone: e.target.value }))}
+                      placeholder="09xx xxx xxx"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#C8102E]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">Email chính</label>
+                    <input
+                      type="email"
+                      value={custForm.email}
+                      onChange={(e) => setCustForm((p) => ({ ...p, email: e.target.value }))}
+                      placeholder="contact@company.com"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#C8102E]"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">Email</label>
-                  <input
-                    type="email"
-                    value={custForm.email}
-                    onChange={(e) => setCustForm((p) => ({ ...p, email: e.target.value }))}
-                    placeholder="contact@company.com"
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#C8102E]"
-                  />
-                </div>
+
+                {custForm.extraContacts.length > 0 && (
+                  <div className="space-y-2 border-t border-slate-200/80 pt-3">
+                    <div className="text-[11px] font-semibold text-slate-500">
+                      Đầu mối liên hệ phụ ({custForm.extraContacts.length})
+                    </div>
+                    {custForm.extraContacts.map((ec, idx) => (
+                      <div
+                        key={idx}
+                        className="grid grid-cols-1 gap-2 rounded-lg border border-slate-200 bg-white p-2.5 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-center"
+                      >
+                        <input
+                          type="text"
+                          value={ec.name}
+                          onChange={(e) =>
+                            setCustForm((p) => ({
+                              ...p,
+                              extraContacts: p.extraContacts.map((item, i) =>
+                                i === idx ? { ...item, name: e.target.value } : item
+                              ),
+                            }))
+                          }
+                          placeholder="Phòng ban / Người liên hệ"
+                          className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-[#C8102E]"
+                        />
+                        <input
+                          type="text"
+                          value={ec.phone}
+                          onChange={(e) =>
+                            setCustForm((p) => ({
+                              ...p,
+                              extraContacts: p.extraContacts.map((item, i) =>
+                                i === idx ? { ...item, phone: e.target.value } : item
+                              ),
+                            }))
+                          }
+                          placeholder="SĐT / Máy lẻ (Ext...)"
+                          className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-[#C8102E]"
+                        />
+                        <input
+                          type="text"
+                          value={ec.email}
+                          onChange={(e) =>
+                            setCustForm((p) => ({
+                              ...p,
+                              extraContacts: p.extraContacts.map((item, i) =>
+                                i === idx ? { ...item, email: e.target.value } : item
+                              ),
+                            }))
+                          }
+                          placeholder="Email phụ (nếu có)"
+                          className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs outline-none focus:border-[#C8102E]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCustForm((p) => ({
+                              ...p,
+                              extraContacts: p.extraContacts.filter((_, i) => i !== idx),
+                            }))
+                          }
+                          title="Xóa đầu mối này"
+                          className="inline-flex items-center justify-center rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div>
