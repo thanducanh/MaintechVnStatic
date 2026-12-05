@@ -8,39 +8,12 @@ import {
     MapPin, Send, Loader2
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import toast from "react-hot-toast";
-
-import { submitContactForm } from "@/actions/contact";
+import ContactForm from "@/app/contact/ContactForm";
 
 export default function ContactPublicContent({ data }: { data: any }) {
     const { language, t } = useLanguage();
     const isVN = language === "VN";
     const currentLocale = isVN ? "vi" : "en";
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [isSuccess, setIsSuccess] = useState(false);
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setIsSubmitting(true);
-        const form = e.target as HTMLFormElement;
-        
-        try {
-            const formData = new FormData(form);
-            const res = await submitContactForm(formData);
-            
-            if (res.error) {
-                toast.error(res.error);
-            } else {
-                setIsSuccess(true);
-                form.reset();
-                setTimeout(() => setIsSuccess(false), 5000);
-            }
-        } catch (error) {
-            toast.error(isVN ? "Có lỗi xảy ra, vui lòng thử lại!" : "An error occurred, please try again!");
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
 
     const handleCallClick = () => {
         // tracking removed for static version
@@ -157,86 +130,16 @@ export default function ContactPublicContent({ data }: { data: any }) {
                     </div>
 
                     <div className="bg-white shadow-[0_8px_30px_rgb(0,0,0,0.08)] p-8 md:p-12 w-full rounded-sm">
-                        {isSuccess ? (
-                            <div className="flex flex-col items-center justify-center py-12 text-green-600">
-                                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
-                                    <Send size={32} className="text-green-600" />
-                                </div>
-                                <h3 className="text-xl font-bold">{isVN ? "Gửi Thành Công!" : "Successfully Sent!"}</h3>
-                                <p className="text-slate-500 mt-2 text-center">
-                                    {isVN ? "Chúng tôi sẽ liên hệ với bạn trong thời gian sớm nhất." : "We will get back to you as soon as possible."}
-                                </p>
-                            </div>
-                        ) : (
-                            <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div>
-                                    <input 
-                                        type="text" 
-                                        name="name"
-                                        required 
-                                        placeholder={isVN ? "Tên của bạn *" : "Your Name *"} 
-                                        className="w-full px-5 py-4 bg-slate-50 border border-slate-200 focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] outline-none transition-all placeholder:text-slate-400 text-slate-700"
-                                    />
-                                </div>
-                                <div>
-                                    <input 
-                                        type="email" 
-                                        name="email"
-                                        required 
-                                        placeholder={isVN ? "Email của bạn *" : "Your Email *"} 
-                                        className="w-full px-5 py-4 bg-slate-50 border border-slate-200 focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] outline-none transition-all placeholder:text-slate-400 text-slate-700"
-                                    />
-                                </div>
-                                <div>
-                                    <input 
-                                        type="text" 
-                                        name="company"
-                                        required
-                                        placeholder={isVN ? "Tên công ty *" : "Company Name *"} 
-                                        className="w-full px-5 py-4 bg-slate-50 border border-slate-200 focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] outline-none transition-all placeholder:text-slate-400 text-slate-700"
-                                    />
-                                </div>
-                                <div>
-                                    <input 
-                                        type="text" 
-                                        name="phone"
-                                        required
-                                        placeholder={isVN ? "Số điện thoại *" : "Phone Number *"} 
-                                        className="w-full px-5 py-4 bg-slate-50 border border-slate-200 focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] outline-none transition-all placeholder:text-slate-400 text-slate-700"
-                                    />
-                                </div>
-                                <div className="md:col-span-2">
-                                    <select name="service_interest" required className="w-full px-5 py-4 bg-slate-50 border border-slate-200 focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] outline-none transition-all text-slate-500 appearance-none">
-                                        <option value="">{isVN ? "Dịch vụ quan tâm *" : "Services *"}</option>
-                                        <option value="Bảo trì & Sửa chữa">{isVN ? "Bảo trì & Sửa chữa" : "Maintenance & Repair"}</option>
-                                        <option value="Cung cấp phụ tùng">{isVN ? "Cung cấp phụ tùng" : "Spare Parts"}</option>
-                                        <option value="Giải pháp tự động hóa">{isVN ? "Giải pháp tự động hóa" : "Automation Solutions"}</option>
-                                    </select>
-                                </div>
-                                <div className="md:col-span-2">
-                                    <textarea 
-                                        name="message"
-                                        rows={5}
-                                        required
-                                        placeholder={isVN ? "Nội dung tin nhắn... *" : "Message... *"} 
-                                        className="w-full px-5 py-4 bg-slate-50 border border-slate-200 focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] outline-none transition-all placeholder:text-slate-400 text-slate-700 resize-none"
-                                    ></textarea>
-                                </div>
-                                <div className="md:col-span-2 flex justify-center mt-4">
-                                    <button 
-                                        type="submit" 
-                                        disabled={isSubmitting}
-                                        className="bg-[#C8102E] hover:bg-[#9a0c22] text-white px-10 py-4 font-bold uppercase tracking-wider transition-colors min-w-[200px] flex items-center justify-center gap-2 disabled:opacity-70"
-                                    >
-                                        {isSubmitting ? (
-                                            <Loader2 size={20} className="animate-spin" />
-                                        ) : (
-                                            isVN ? "Gửi Liên Hệ" : "Get In Touch"
-                                        )}
-                                    </button>
-                                </div>
-                            </form>
-                        )}
+                        <ContactForm
+                            title=""
+                            subtitle=""
+                            submitText={isVN ? "Gửi Liên Hệ" : "Get In Touch"}
+                            successMsg={
+                                isVN
+                                    ? "Gửi thành công! Đội ngũ kỹ thuật Maintech sẽ liên hệ lại sớm nhất."
+                                    : "Successfully sent! Our engineering team will get back to you shortly."
+                            }
+                        />
                     </div>
                 </div>
             </section>
