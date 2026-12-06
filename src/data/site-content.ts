@@ -139,44 +139,177 @@ export const services = [
 export const articles = [
   {
     id: 1,
-    slug: "maintech-industrial-updates",
-    title: "Cập nhật hoạt động kỹ thuật Maintech",
-    title_en: "Maintech Industrial Updates",
+    slug: "bao-tri-phong-ngua-cau-rtg-khung-chup-bromma",
+    title: "Quy trình bảo trì phòng ngừa (AMC) cẩu giàn RTG & khung chụp Bromma giảm 40% dừng máy",
+    title_en: "Preventive AMC Maintenance for RTG Cranes & Bromma Spreaders: Cutting Downtime by 40%",
     summary:
-      "Những thông tin mới nhất về giải pháp kỹ thuật và hoạt động dự án của Maintech.",
+      "Hướng dẫn lập chu kỳ bảo dưỡng 250h / 500h / 2000h cho cẩu RTG, hệ thống khóa gù Twistlock khung chụp Bromma và động cơ phát điện để tránh sự cố dừng bãi đột xuất.",
     summary_en:
-      "The latest updates on Maintech engineering solutions and projects.",
-    category: "TIN_TUC",
-    imageUrl: "/images/maintech-page-banner.png",
-    createdAt: "2024-05-01",
+      "Practical 250h / 500h / 2000h preventive maintenance intervals for RTG cranes, Bromma spreader twistlocks, and diesel gensets to eliminate unexpected yard downtime.",
+    content: `
+      <p>Tại các cảng container vận hành 24/7, chỉ một sự cố kẹt khóa gù <strong>Bromma Spreader</strong> hoặc quá nhiệt biến tần nâng hạ trên cẩu giàn <strong>RTG</strong> cũng có thể làm ùn tắc cả block bãi trong nhiều giờ. Chuyển từ sửa chữa bị động sang <strong>bảo trì phòng ngừa định kỳ (AMC)</strong> là cách hiệu quả nhất để kéo dài tuổi thọ thiết bị và giảm hơn 40% thời gian dừng máy đột xuất.</p>
+      <h3>1. Kiểm tra định kỳ Khung chụp Bromma (Mỗi 250 – 500 giờ)</h3>
+      <ul>
+        <li>Đo độ mòn trục khóa gù (Twistlock), bạc lót và kiểm tra vết nứt mỏi bằng phương pháp NDT (từ tính/siêu âm) tại các vị trí chịu tải trọng xung kích.</li>
+        <li>Kiểm tra áp suất trạm nguồn thủy lực, xi-lanh ống lồng (Telescopic) và cảm biến hành trình đóng/mở khóa gù (Lock/Unlock proximity sensors).</li>
+        <li>Cân chỉnh lại hệ thống dẫn hướng chân vịt (Flipper) và kiểm tra cáp điều khiển tín hiệu SCS2 / CANbus.</li>
+      </ul>
+      <h3>2. Hệ thống Điện – Động lực & Cơ khí Nâng hạ RTG (Mỗi 500 – 1000 giờ)</h3>
+      <ul>
+        <li>Kiểm tra độ mòn cáp thép nâng hạ (Hoist wire rope), puly dẫn hướng và khe hở má phanh điện từ.</li>
+        <li>Vệ sinh tủ biến tần (ABB / Siemens), kiểm tra nhiệt độ tiếp điểm công-tắc-tơ bằng camera nhiệt hồng ngoại và đo cách điện động cơ.</li>
+        <li>Kiểm tra hệ thống lái 90° (Steering), áp suất lốp và cân chỉnh cảm biến chống va chạm / chống lắc tải.</li>
+      </ul>
+      <h3>3. Lợi ích thực tế khi ký hợp đồng AMC với Maintech Vietnam</h3>
+      <p>Đội ngũ kỹ sư có chứng chỉ <strong>Kalmar, Bromma, PAT-Krüger</strong> của Maintech lập nhật ký sức khỏe cho từng cẩu, dự báo trước các vật tư hao mòn cần đặt hàng OEM sớm và cam kết ứng cứu hiện trường trong <strong>&lt; 2 giờ</strong> tại khu vực TP.HCM, Bình Dương, Đồng Nai và Cái Mép.</p>
+    `,
+    content_en: `
+      <p>In 24/7 container terminals, a single jammed <strong>Bromma Spreader</strong> twistlock or RTG hoist inverter fault can halt an entire yard block. Transitioning from reactive repairs to structured <strong>Annual Maintenance Contracts (AMC)</strong> reduces unexpected downtime by over 40%.</p>
+      <h3>1. Bromma Spreader Inspection (Every 250 – 500 Hours)</h3>
+      <ul>
+        <li>Measure twistlock wear, bushings, and run NDT crack inspection on high-stress load points.</li>
+        <li>Verify hydraulic power pack pressure, telescopic cylinders, and Lock/Unlock proximity sensors.</li>
+        <li>Inspect flipper alignment and SCS2 / CANbus communication cabling.</li>
+      </ul>
+      <h3>2. RTG Hoist, Electrical &amp; Steering Systems (Every 500 – 1,000 Hours)</h3>
+      <ul>
+        <li>Inspect hoist wire ropes, sheaves, and electromagnetic brake air gaps.</li>
+        <li>Clean ABB/Siemens VFD cabinets, perform thermal imaging on contactors, and test motor insulation.</li>
+        <li>Check 90° steering alignment, anti-collision sensors, and load limit switches.</li>
+      </ul>
+    `,
+    category: "CANG_BIEN",
+    readTime: "5 phút đọc",
+    readTime_en: "5 min read",
+    tags: ["Cẩu RTG", "Bromma Spreader", "Bảo trì AMC"],
+    imageUrl: "",
+    createdAt: "2026-11-18",
     status: "PUBLISHED",
   },
   {
     id: 2,
-    slug: "engineering-solutions",
-    title: "Giải pháp kỹ thuật công nghiệp",
-    title_en: "Industrial Engineering Solutions",
+    slug: "dau-hieu-canh-bao-loi-bien-tan-plc-cau-bo-sts-mhc",
+    title: "5 dấu hiệu cảnh báo sớm lỗi biến tần, PLC & chống lắc tải trên cẩu bờ STS / MHC",
+    title_en: "5 Early Warning Signs of Inverter, PLC & Anti-Sway Faults on STS / MHC Cranes",
     summary:
-      "Khám phá năng lực triển khai và bảo trì thiết bị công nghiệp của Maintech.",
+      "Nhận diện sớm các lỗi quá dòng DC-bus, chập chờn truyền thông Profibus/Profinet và trôi tín hiệu encoder giúp phòng kỹ thuật cảng xử lý trước khi sự cố xảy ra trong ca làm tàu.",
     summary_en:
-      "Discover Maintech's industrial equipment deployment and maintenance capabilities.",
-    category: "GIAI_PHAP",
-    imageUrl: "/images/maintech-page-banner.png",
-    createdAt: "2024-04-15",
+      "Spot early symptoms of DC-bus overvoltage, Profibus/Profinet drops, and encoder drift so port engineers can intervene before vessel operations are disrupted.",
+    content: `
+      <p>Trong quá trình xếp dỡ tàu container cường độ cao, hệ thống điện điều khiển <strong>PLC – Biến tần (VFD)</strong> trên cẩu bờ STS và cẩu di động MHC (Gottwald / Liebherr) phải chịu tải thay đổi liên tục và môi trường hơi muối ẩm cao. Dưới đây là 5 dấu hiệu cảnh báo sớm kỹ sư vận hành không nên bỏ qua:</p>
+      <h3>1. Cảnh báo quá áp DC-Bus lặp lại khi hạ tải</h3>
+      <p>Thường xuất phát từ bộ hãm tái sinh (Regenerative Unit) hoặc điện trở xả bị suy giảm trị số, khiến biến tần tự ngắt bảo vệ ngay khi cẩu đang hạ container nặng.</p>
+      <h3>2. Mất gói tin truyền thông Profibus / Profinet chập chờn</h3>
+      <p>Đầu nối cáp tín hiệu trong tủ cabin hoặc rulo cuốn cáp (Festoon) bị oxy hóa do hơi muối biển gây lỗi giao tiếp tức thời giữa PLC trung tâm và trạm I/O từ xa.</p>
+      <h3>3. Tín hiệu Encoder nâng hạ / xe con bị trôi</h3>
+      <p>Khiến hệ thống <strong>chống lắc tải (Anti-Sway)</strong> và giới hạn hành trình phần mềm hoạt động thiếu chính xác, gây giật cục khi dừng xe con.</p>
+      <h3>4. Nhiệt độ tủ biến tần vượt ngưỡng 45°C</h3>
+      <p>Quạt làm mát bám bụi dầu hoặc điều hòa phòng điện (Machinery House) suy giảm hiệu suất làm lão hóa tụ điện DC-link cực nhanh.</p>
+      <h3>5. Độ trễ đóng mở phanh cơ khí không đồng bộ với mô-men động cơ</h3>
+      <p>Gây trượt tải nhẹ khi bắt đầu nâng (hoist slip) — cần kiểm tra lại cảm biến hành trình phanh và thông số Torque Proving trong biến tần.</p>
+    `,
+    content_en: `
+      <p>During intensive vessel operations, <strong>PLC and VFD control systems</strong> on STS and MHC cranes endure heavy duty cycles and saline humidity. Watch out for these 5 early warning signs:</p>
+      <ul>
+        <li><strong>Repeated DC-Bus overvoltage faults during lowering:</strong> Indicates degraded braking resistors or regenerative units.</li>
+        <li><strong>Intermittent Profibus / Profinet drops:</strong> Often caused by salt-corroded connectors in festoon cables or remote I/O racks.</li>
+        <li><strong>Encoder signal drift:</strong> Causes jerky trolley stops and inaccurate anti-sway compensation.</li>
+        <li><strong>Drive cabinet temperatures above 45°C:</strong> Accelerates DC-link capacitor aging.</li>
+        <li><strong>Brake-to-torque timing mismatch:</strong> Leads to slight load slip at hoist startup; verify brake feedback switches and torque-proving parameters.</li>
+      </ul>
+    `,
+    category: "DIEN_DIEU_KHIEN",
+    readTime: "4 phút đọc",
+    readTime_en: "4 min read",
+    tags: ["Biến tần", "PLC Siemens/ABB", "Cẩu bờ STS/MHC"],
+    imageUrl: "",
+    createdAt: "2026-10-28",
     status: "PUBLISHED",
   },
   {
     id: 3,
-    slug: "maintech-projects",
-    title: "Dự án tiêu biểu",
-    title_en: "Featured Maintech Projects",
+    slug: "hieu-chuan-cam-bien-tai-pat-kruger-an-toan-cau-truc",
+    title: "Tiêu chuẩn hiệu chuẩn cảm biến tải PAT-Krüger & kiểm tra an toàn cầu trục nhà xưởng",
+    title_en: "PAT-Krüger Load Cell Calibration & Industrial Overhead Crane Safety Standards",
     summary:
-      "Các dự án tiêu biểu thể hiện tiêu chuẩn và kinh nghiệm của đội ngũ Maintech.",
+      "Tổng hợp các bước hiệu chuẩn hệ thống báo tải, giới hạn mô-men (LMI) PAT-Krüger và kiểm tra ray, cáp thép, phanh nâng hạ đạt chuẩn an toàn HSE cho cầu trục 5–100 tấn.",
     summary_en:
-      "Selected projects highlighting Maintech's standards and experience.",
-    category: "DU_AN",
-    imageUrl: "/images/maintech-page-banner.png",
-    createdAt: "2024-03-20",
+      "Step-by-step calibration workflow for PAT-Krüger Load Moment Indicators (LMI) alongside rail, wire rope, and hoist brake HSE checks for 5–100T overhead cranes.",
+    content: `
+      <p>Hệ thống cảm biến tải trọng và giới hạn mô-men <strong>PAT-Krüger (LMI / Load Cell)</strong> là tuyến phòng vệ quan trọng nhất giúp ngăn ngừa lật cẩu, đứt cáp và quá tải kết cấu thép. Tuy nhiên, sau 6–12 tháng vận hành liên tục, tín hiệu cảm biến thường có độ lệch chuẩn cần được hiệu chuẩn lại.</p>
+      <h3>1. Quy trình hiệu chuẩn hệ thống PAT-Krüger</h3>
+      <ul>
+        <li>Kiểm tra tín hiệu điện áp/dòng (4–20mA) từ cảm biến chốt tải (Load Pin) và hộp nối tín hiệu (Junction Box), xử lý ẩm và chống nhiễu tiếp địa.</li>
+        <li>Thử tải chuẩn tại các mức <strong>0% (Zero), 50%, 100% và ngưỡng cắt quá tải 110%</strong> tải trọng định mức.</li>
+        <li>Kiểm tra đồng bộ đèn báo tải ngoài trời, còi cảnh báo cabin và tiếp điểm ngắt mạch nâng khi vượt tải.</li>
+      </ul>
+      <h3>2. Checklist an toàn cơ khí & điện cầu trục nhà xưởng</h3>
+      <ul>
+        <li>Đo độ thẳng và độ mòn ray chạy cầu trục (Gantry rail), kiểm tra chốt chặn cuối hành trình (End stop) và giảm chấn cao su.</li>
+        <li>Kiểm tra dây cáp nâng hạ, móc cẩu (độ mở miệng móc, khóa an toàn móc) và độ mòn bánh xe dầm biên.</li>
+        <li>Kiểm tra thanh quẹt điện (Busbar), hệ thống cáp sâu đo (Festoon) và nút dừng khẩn cấp (E-Stop) trên tay bấm / điều khiển từ xa.</li>
+      </ul>
+    `,
+    content_en: `
+      <p><strong>PAT-Krüger Load Moment Indicators (LMI)</strong> and load pins serve as the primary safety barrier against structural overload. After 6–12 months of heavy lifting, sensors require recalibration.</p>
+      <ul>
+        <li>Verify 4–20mA load pin outputs, junction box sealing, and proper grounding.</li>
+        <li>Perform test-weight calibration at <strong>0%, 50%, 100%, and 110% overload cutout</strong>.</li>
+        <li>Inspect crane rails, end stops, hoist wire ropes, hook latches, busbar collectors, and E-Stop circuits for full HSE compliance.</li>
+      </ul>
+    `,
+    category: "NANG_HA",
+    readTime: "4 phút đọc",
+    readTime_en: "4 min read",
+    tags: ["PAT-Krüger", "Cầu trục", "An toàn HSE"],
+    imageUrl: "",
+    createdAt: "2026-09-15",
+    status: "PUBLISHED",
+  },
+  {
+    id: 4,
+    slug: "checklist-bao-tri-day-chuyen-chiet-rot-nha-may-fb",
+    title: "Checklist bảo trì dây chuyền chiết rót & bơm công nghiệp F&B trước mùa cao điểm",
+    title_en: "Pre-Peak Maintenance Checklist for F&B Filling Lines & Industrial Pumps",
+    summary:
+      "Danh mục kiểm tra phớt cơ khí, van khí nén vi sinh, băng tải và đồng bộ biến tần dây chuyền chiết rót sữa, nước giải khát giúp nhà máy đạt hiệu suất OEE tối đa.",
+    summary_en:
+      "Essential inspection items for mechanical seals, sanitary pneumatic valves, conveyors, and VFD synchronization in dairy and beverage plants before peak season.",
+    content: `
+      <p>Với các nhà máy sữa, nước giải khát và thực phẩm đóng gói (F&amp;B), chỉ 30 phút dừng dây chuyền chiết rót trong mùa cao điểm có thể gây thất thoát lớn cả về sản lượng lẫn chi phí vệ sinh CIP lại toàn tuyến. Dưới đây là <strong>Checklist 4 nhóm hạng mục bắt buộc</strong> cần rà soát trước đợt chạy cao điểm:</p>
+      <h3>1. Cụm chiết rót &amp; Hệ thống van vi sinh (Sanitary Valves)</h3>
+      <ul>
+        <li>Thay định kỳ gioăng đệm EPDM/Viton, màng van và kiểm tra rò rỉ khí nén tại bộ truyền động (Actuator).</li>
+        <li>Kiểm tra độ chính xác cảm biến lưu lượng (Flowmeter) và đầu dò mức sản phẩm trong bồn cân bằng.</li>
+      </ul>
+      <h3>2. Hệ thống Bơm ly tâm / Bơm cánh khế &amp; Phớt cơ khí</h3>
+      <ul>
+        <li>Đo độ rung ổ bi động cơ, kiểm tra rò rỉ tại phớt cơ khí (Mechanical Seal) và cân tâm khớp nối trục.</li>
+        <li>Kiểm tra nhiệt độ làm việc và lưu lượng áp suất đầu đẩy so với đường đặc tuyến thiết kế.</li>
+      </ul>
+      <h3>3. Băng tải, Hộp số &amp; Đồng bộ tốc độ Biến tần</h3>
+      <ul>
+        <li>Kiểm tra độ căng xích băng tải nhựa/inox, thay dầu hộp số đạt chuẩn thực phẩm (Food-grade H1).</li>
+        <li>Cân chỉnh lại cảm biến quang đếm chai (Photoelectric sensor) và đồng bộ tốc độ giữa máy chiết – máy đóng nắp – máy dán nhãn.</li>
+      </ul>
+      <h3>4. Tủ điện điều khiển &amp; An toàn vệ sinh công nghiệp</h3>
+      <p>Kiểm tra độ kín gioăng tủ điện inox (chuẩn chống nước IP65/IP66 tránh hơi ẩm khi rửa CIP), siết lại toàn bộ cầu đấu động lực và sao lưu chương trình PLC/HMI trước khi bàn giao chạy tải.</p>
+    `,
+    content_en: `
+      <p>For dairy and beverage factories, even 30 minutes of unplanned filling-line downtime during peak season causes severe output loss and full CIP re-sanitization costs. Review these 4 critical groups:</p>
+      <ul>
+        <li><strong>Filling valves &amp; sanitary actuators:</strong> Replace EPDM/Viton seals and verify flowmeter accuracy.</li>
+        <li><strong>Centrifugal / lobe pumps:</strong> Check bearing vibration, mechanical seal leaks, and shaft alignment.</li>
+        <li><strong>Conveyors &amp; VFD sync:</strong> Inspect chains, top up H1 food-grade gear oil, and tune photoelectric sensors across filler, capper, and labeler.</li>
+        <li><strong>Stainless electrical panels:</strong> Verify IP65/IP66 gaskets against washdown moisture and back up PLC/HMI programs.</li>
+      </ul>
+    `,
+    category: "NHA_MAY_FB",
+    readTime: "5 phút đọc",
+    readTime_en: "5 min read",
+    tags: ["Nhà máy F&B", "Dây chuyền chiết rót", "Bảo trì OEE"],
+    imageUrl: "",
+    createdAt: "2026-08-22",
     status: "PUBLISHED",
   },
 ];
