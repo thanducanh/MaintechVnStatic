@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, ArrowRight } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ArrowRight, Phone, Mail, FileDown, ShieldCheck } from "lucide-react";
 import ContactForm from "@/app/contact/ContactForm";
 import TechnicalBreakdownMatrix from "@/components/TechnicalBreakdownMatrix";
 import type { TechnicalGroupId } from "@/data/technical-catalog";
@@ -58,7 +58,8 @@ export default async function ServiceSlugPage({ params }: { params: Promise<{ sl
           <div className="relative mx-auto aspect-[16/9] w-full max-w-3xl overflow-hidden rounded-lg bg-slate-100">
             <Image src={detailImage} alt={titleVi || "Maintech service"} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 768px" />
           </div>
-          <h1 className="mt-8 text-3xl font-bold tracking-tight text-[#071b49] md:text-4xl">{titleVi}</h1><div className="mt-5 max-w-3xl whitespace-pre-wrap text-[15px] leading-8 text-slate-600">{contentVi}</div>
+          <h1 className="mt-8 text-3xl font-bold tracking-tight text-[#071b49] md:text-4xl">{titleVi}</h1>
+          <div className="mt-5 max-w-3xl whitespace-pre-line text-[15px] leading-8 text-slate-600">{contentVi}</div>
           <ul className="mt-10 grid grid-cols-1 gap-4 border-t border-slate-200 pt-8 md:grid-cols-2">{["Khảo sát thực tế", "Thiết kế linh kiện phù hợp", "Lắp đặt và chạy thử", "Bảo trì và hỗ trợ kỹ thuật"].map((item) => <li key={item} className="flex items-center gap-3 text-slate-700"><CheckCircle2 size={18} className="text-[#C8102E]" />{item}</li>)}</ul>
 
           <div className="mt-10">
@@ -74,10 +75,29 @@ export default async function ServiceSlugPage({ params }: { params: Promise<{ sl
             submitText="Gửi thông tin"
             successMsg="Yêu cầu đã được gửi. Chúng tôi sẽ liên hệ lại sớm nhất."
           />
-          <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">English</p>
-            <h3 className="mt-2 font-bold">{titleEn}</h3>
-            <p className="mt-3 text-sm leading-6 text-slate-500">{contentEn}</p>
+          <div className="mt-5 rounded-2xl border border-slate-200 bg-[#071b49] p-6 text-white shadow-sm">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-300">
+              <ShieldCheck size={15} />
+              Hỗ trợ kỹ thuật 24/7
+            </div>
+            <h3 className="mt-2 text-base font-bold">Cần khảo sát hoặc báo giá gấp?</h3>
+            <p className="mt-2 text-xs leading-6 text-slate-300">
+              Liên hệ trực tiếp đội ngũ kỹ sư Maintech Vietnam để được tư vấn phương án kỹ thuật và báo giá nhanh trong 24 giờ.
+            </p>
+            <div className="mt-4 space-y-2.5 text-sm">
+              <a href="tel:+84918458399" className="flex items-center gap-2.5 font-bold text-white transition hover:text-rose-300">
+                <Phone size={15} className="text-[#C8102E]" />
+                +84 918 458 399
+              </a>
+              <a href="mailto:maintechvietnam@gmail.com" className="flex items-center gap-2.5 text-xs text-slate-200 transition hover:text-white">
+                <Mail size={15} className="text-[#C8102E]" />
+                maintechvietnam@gmail.com
+              </a>
+            </div>
+            <Link href="/profile" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white/20">
+              <FileDown size={14} />
+              Xem Hồ sơ năng lực (PDF)
+            </Link>
           </div>
         </aside>
       </section>

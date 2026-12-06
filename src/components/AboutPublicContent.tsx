@@ -90,7 +90,7 @@ export default function AboutPublicContent({ data, certs, partners, categories }
     const missionVal = data ? (isVN ? (data.mission ?? "") : (data.mission_en ?? data.mission ?? "")) : "";
 
     let legalInfo = { 
-        tax_id: "3702888448", representative_name: "Nguyễn Đình Thanh", representative_title: "Giám đốc", representative_name_en: "Nguyen Dinh Thanh", representative_title_en: "Director",
+        tax_id: "3702888448", representative_name: "Nguyễn Đình Thanh", representative_title: "Tổng giám đốc (CEO)", representative_name_en: "Nguyen Dinh Thanh", representative_title_en: "Chief Executive Officer (CEO)",
         partners_desc_vi: "", partners_desc_en: "",
         stat_years: 20, stat_projects: 500,
         core_values: "", core_values_en: "", legal_desc: "", legal_desc_en: "", established_year: "2020", core_business: "Dịch vụ kỹ thuật công nghiệp", core_business_en: "Industrial Technical Services", compliance_title: "Tuân thủ & Trách nhiệm", compliance_title_en: "Compliance & Responsibility", compliance_desc: "", compliance_desc_en: "", compliance_hotline: "tel:0918458399", section_badge_color: "#0f172a", legal_badge: "", legal_badge_en: "", legal_title: "", legal_title_en: "", legal_badge_visible: true,
@@ -260,15 +260,21 @@ export default function AboutPublicContent({ data, certs, partners, categories }
                     <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
                         
                         <div className="mx-auto w-full max-w-4xl lg:col-span-12">
-                            <div className="mb-6 flex items-center justify-center text-center">
-                                {legalInfo.legal_badge_visible !== false && (isVN ? legalInfo.legal_badge : (legalInfo.legal_badge_en || legalInfo.legal_badge)) && <span className="mb-2 block text-center text-xs font-bold uppercase tracking-wider text-red-600 md:text-sm">{isVN ? legalInfo.legal_badge : (legalInfo.legal_badge_en || legalInfo.legal_badge)}</span>}
-                                </div>
-                            {(isVN ? legalInfo.legal_title : (legalInfo.legal_title_en || legalInfo.legal_title)) && <h3 className="mb-10 text-center text-3xl font-black uppercase leading-tight tracking-tight text-slate-900 md:text-4xl">{isVN ? legalInfo.legal_title : (legalInfo.legal_title_en || legalInfo.legal_title)}</h3>}
+                            <div className="mb-4 flex items-center justify-center text-center">
+                                {legalInfo.legal_badge_visible !== false && (
+                                    <span className="mb-2 block text-center text-xs font-bold uppercase tracking-[0.2em] text-[#C8102E]">
+                                        {(isVN ? legalInfo.legal_badge : (legalInfo.legal_badge_en || legalInfo.legal_badge)) || (isVN ? "THÔNG TIN PHÁP LÝ" : "LEGAL INFORMATION")}
+                                    </span>
+                                )}
+                            </div>
+                            <h3 className="mb-10 text-center text-3xl font-black uppercase leading-tight tracking-tight text-[#071b49] md:text-4xl">
+                                {(isVN ? legalInfo.legal_title : (legalInfo.legal_title_en || legalInfo.legal_title)) || (isVN ? "Hồ sơ Doanh nghiệp" : "Corporate Profile")}
+                            </h3>
 
                             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                 {[
                                     { title: isVN ? "Mã số thuế" : "Tax ID", value: legalInfo.tax_id },
-                                    { title: isVN ? "Đại diện pháp luật" : "Legal Representative", value: isVN ? legalInfo.representative_name : "Mr. Nguyen Dinh Thanh", subtitle: isVN ? legalInfo.representative_title : "Director" },
+                                    { title: isVN ? "Đại diện pháp luật" : "Legal Representative", value: isVN ? legalInfo.representative_name : "Mr. Nguyen Dinh Thanh", subtitle: isVN ? legalInfo.representative_title : legalInfo.representative_title_en },
                                     { title: isVN ? "Năm thành lập" : "Year Established", value: legalInfo.established_year },
                                     { title: isVN ? "Lĩnh vực cốt lõi" : "Core Business", value: isVN ? legalInfo.core_business : legalInfo.core_business_en },
                                 ].map((item, idx) => (

@@ -57,7 +57,7 @@ export const services = [
     desc_en:
       "Design, installation and upgrading of port equipment systems.",
     content:
-      "Maintech cung cấp giải pháp thiết kế, lắp đặt và tích hợp thiết bị cảng biển.",
+      "Maintech Vietnam đảm nhận trọn gói từ khảo sát hiện trường, lập phương án kỹ thuật, lắp dựng cơ khí, đấu nối điện – PLC đến chạy thử có tải và bàn giao cho các hệ thống thiết bị cảng biển cường độ cao.\n\nPhạm vi công việc chính:\n• Khảo sát mặt bằng, ray chạy cẩu, nguồn cấp và lập phương án lắp đặt an toàn (HSE).\n• Lắp dựng, căn chỉnh cơ khí và đồng bộ tủ điện điều khiển cho cẩu bờ STS/MHC (Gottwald), cẩu giàn RTG (Kalmar) và khung chụp container (Bromma).\n• Lắp đặt, hiệu chuẩn hệ thống an toàn quá tải (PAT-Krüger), cảm biến hành trình và PLC.\n• Chạy thử không tải – có tải, phối hợp kiểm định an toàn và đào tạo vận hành bàn giao.",
     category: "THIẾT KẾ THI CÔNG",
     imageUrl:
       "/images/services/service-port-install.jpg",
@@ -80,7 +80,7 @@ export const services = [
     desc_en:
       "Maintenance, repair and periodic inspection of lifting and port equipment.",
     content:
-      "Dịch vụ bảo trì giúp thiết bị hoạt động ổn định, an toàn và giảm thời gian dừng máy.",
+      "Dịch vụ bảo trì phòng ngừa (PM), bảo trì định kỳ theo hợp đồng (AMC) và ứng cứu sự cố 24/7 giúp đội thiết bị xếp dỡ cảng biển vận hành ổn định, tối ưu độ sẵn sàng và giảm thiểu thời gian dừng máy đột xuất.\n\nPhạm vi công việc chính:\n• Bảo dưỡng định kỳ theo mốc giờ vận hành (250h / 500h / 1.000h / 2.000h) cho cẩu RTG, xe nâng Reach Stacker, Empty Handler (Kalmar) và cẩu bờ.\n• Đại tu cụm thủy lực, hệ thống phanh, hộp số nâng hạ và khung chụp container Bromma (twistlock, flipper, xi-lanh).\n• Chẩn đoán, xử lý lỗi biến tần, PLC, tủ điều khiển điện và hệ thống cảnh báo tải trọng PAT-Krüger.\n• Cung cấp phụ tùng thay thế chính hãng (CO/CQ) và hỗ trợ kỹ thuật ứng cứu khẩn cấp tại hiện trường.",
     category: "BẢO TRÌ SỬA CHỮA",
     imageUrl:
       "/uploads/services/1778675416166_BaoTriThietBiNganhCang.png",
@@ -103,7 +103,7 @@ export const services = [
     desc_en:
       "Preventive maintenance and repair solutions for industrial factories.",
     content:
-      "Đội ngũ kỹ thuật Maintech hỗ trợ kiểm tra, bảo dưỡng và khắc phục sự cố thiết bị.",
+      "Maintech Vietnam triển khai bảo trì phòng ngừa, đại tu máy móc và cải tạo hệ thống điện điều khiển cho các nhà máy thực phẩm, đồ uống (F&B), sữa và sản xuất công nghiệp nặng theo tiêu chuẩn vệ sinh & an toàn nghiêm ngặt.\n\nPhạm vi công việc chính:\n• Bảo trì định kỳ, căn chỉnh cụm cơ khí, bơm inox vi sinh, van khí nén và băng tải trên dây chuyền chiết rót – đóng gói.\n• Kiểm tra, cân chỉnh cảm biến quang/tiệm cận, biến tần, động cơ servo và tủ điện PLC tự động hóa.\n• Khắc phục nhanh sự cố dừng chuyền trong ca sản xuất và lập kế hoạch đại tu theo đợt dừng máy định kỳ (shutdown).\n• Nâng cấp cơ khí, gia công phụ tùng thay thế và tối ưu hiệu suất vận hành dây chuyền.",
     category: "BẢO TRÌ SỬA CHỮA",
     imageUrl:
       "/uploads/services/1778675382663_ThietKeLapDatNganhFB.png",
@@ -126,7 +126,7 @@ export const services = [
     desc_en:
       "Design and installation of cranes and lifting equipment systems.",
     content:
-      "Cung cấp giải pháp thiết bị nâng hạ phù hợp với quy mô và yêu cầu của từng nhà máy.",
+      "Tư vấn thiết kế, lắp đặt mới và nâng cấp hệ thống cầu trục dầm đơn, cầu trục dầm đôi, cổng trục và thiết bị nâng hạ nhà xưởng phù hợp với khẩu độ, tải trọng và đặc thù sản xuất của từng nhà máy, kho bãi.\n\nPhạm vi công việc chính:\n• Khảo sát kết cấu nhà xưởng, tính toán tải trọng nâng, khẩu độ dầm và chế độ làm việc (FEM/ISO).\n• Lắp đặt hoàn thiện dầm cầu trục, pa-lăng cáp/xích điện, hệ thống ray chạy và cấp điện sâu đo / thanh quẹt an toàn.\n• Nâng cấp biến tần khởi động mềm (giảm lắc tải), bộ điều khiển từ xa công nghiệp và hệ thống giới hạn hành trình.\n• Thử tải tĩnh – tải động, hỗ trợ hồ sơ kiểm định an toàn thiết bị nâng và bảo trì định kỳ sau bàn giao.",
     category: "THIẾT KẾ THI CÔNG",
     imageUrl:
       "/uploads/services/1778675397430_ThietKeLapDatThietBiNangHa.png",
