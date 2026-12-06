@@ -66,7 +66,6 @@ export default function Footer({ config, contactData }: { config?: any; contactD
         { label: isVN ? "Về chúng tôi" : "About us", href: "/about" },
         { label: isVN ? "Dịch vụ" : "Services", href: "/services" },
         { label: isVN ? "Hồ sơ năng lực (PDF)" : "Company Profile (PDF)", href: "/profile" },
-        { label: isVN ? "Tin tức" : "News", href: "/news" },
         { label: isVN ? "Liên hệ" : "Contact", href: "/contact" },
     ];
     const socials = [

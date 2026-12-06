@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import Hero from "@/components/Hero";
 import Mission from "@/components/Mission";
 import Services from "@/components/Services";
-import { siteConfig, services as staticServices, articles as staticArticles, products as staticProducts } from "@/data/site-content";
+import { siteConfig, services as staticServices, products as staticProducts } from "@/data/site-content";
 import { getPublicExpertTeam } from "@/actions/staff";
 
 // Lazy-load below-the-fold sections to reduce initial JS parse/hydration time
@@ -11,7 +11,6 @@ const OurHistory = dynamic(() => import("@/components/OurHistory"));
 const CompanyCapabilities = dynamic(() => import("@/components/CompanyCapabilities"));
 const OurExpertTeam = dynamic(() => import("@/components/OurExpertTeam"));
 const CaseStudiesSection = dynamic(() => import("@/components/CaseStudiesSection"));
-const NewsSection = dynamic(() => import("@/components/NewsSection"));
 const PartnersStrip = dynamic(() => import("@/components/PartnersStrip"));
 const FeaturedProducts = dynamic(() => import("@/components/FeaturedProducts"));
 const Process = dynamic(() => import("@/components/Process"));
@@ -35,7 +34,6 @@ export default async function Home() {
     }
 
     const defaultFallbackImage = siteConfig.logo;
-    const latestArticles = staticArticles.slice(0, Math.max(4, Number(config?.news?.limit) || 0));
     const activeServices = staticServices.filter((s: any) => s.category !== "CHUNG_CHI" && s.category !== "DOI_TAC" && s.category !== "CHUNG_CHI_LOAI");
     const activeProducts = staticProducts.slice(0, 4);
     const aboutData = siteConfig.about;
@@ -94,9 +92,6 @@ export default async function Home() {
             {/* DỰ ÁN THỰC TẾ TIÊU BIỂU (CASE STUDIES) */}
             <CaseStudiesSection />
 
-            {/* TIN TỨC & DỰ ÁN */}
-            <NewsSection articles={latestArticles as any} config={config?.news ? { news: config.news } : undefined} />
-            
             {/* SẢN PHẨM NỔI BẬT */}
             {showProducts && <FeaturedProducts products={activeProducts} config={config?.products ? { products: config.products } : undefined} defaultFallbackImage={defaultFallbackImage} />}
 

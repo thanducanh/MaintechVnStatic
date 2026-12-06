@@ -14,15 +14,16 @@ const defaultNavLinks = [
     { name: "Trang Chủ", href: "/" },
     { name: "Về Chúng Tôi", href: "/about" },
     { name: "Dịch Vụ", href: "/services" },
-    { name: "Tin Tức", href: "/news" },
     { name: "Liên Hệ", href: "/contact" },
 ];
 
-function isProductsLink(item: any) {
+function isExcludedNavLink(item: any) {
     const href = String(item?.href || "").trim().toLowerCase();
     const vi = String(item?.label_vi || item?.name || "").trim().toLowerCase();
     const en = String(item?.label_en || "").trim().toLowerCase();
-    return href === "/products" || href.startsWith("/products/") || vi.includes("sản phẩm") || en.includes("product");
+    const isProducts = href === "/products" || href.startsWith("/products/") || vi.includes("sản phẩm") || en.includes("product");
+    const isNews = href === "/news" || href.startsWith("/news/") || vi.includes("tin tức") || en.includes("news");
+    return isProducts || isNews;
 }
 
 function NavLink({ href, name, isActive, isContact = false }: { href: string; name: string; isActive: boolean; isContact?: boolean }) {
@@ -111,7 +112,7 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                     zalo: typeof topbar.zalo === "string" ? topbar.zalo.trim() : "",
                 });
                 if (Array.isArray(topbar.navLinks) && topbar.navLinks.length > 0) {
-                    const cmsLinks = topbar.navLinks.filter((item: any) => typeof item?.href === "string" && item.href.trim() && !isProductsLink(item)).map((item: any) => ({
+                    const cmsLinks = topbar.navLinks.filter((item: any) => typeof item?.href === "string" && item.href.trim() && !isExcludedNavLink(item)).map((item: any) => ({
                         href: item.href,
                         name: item.label_vi || item.label_en || item.href,
                         name_en: item.label_en || item.label_vi || item.href,
