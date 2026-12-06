@@ -165,7 +165,11 @@ export default function OurExpertTeam({ config }: { config?: any }) {
                                                 </div>
                                             )}
                                             <div className="flex items-center gap-2 text-sm font-bold text-slate-900 group-hover:text-[#C8102E] transition-colors"><Award size={16} className="text-[#C8102E] shrink-0" />{textValue(isVN ? (credential.title_vi || credential.name_vi || credential.name) : (credential.title_en || credential.name_en || credential.title_vi || credential.name_vi || credential.name), isVN ? "vi" : "en")}</div>
-                                            {credential.year && <p className="mt-1 text-xs text-slate-500">{textValue(credential.year, isVN ? "vi" : "en")}</p>}
+                                            {(credential.issuer || credential.year) && (
+                                                <p className="mt-1 text-xs text-slate-500">
+                                                    {[credential.issuer, credential.year].filter(Boolean).join(" • ")}
+                                                </p>
+                                            )}
                                         </div>
                                     );
                                 });
