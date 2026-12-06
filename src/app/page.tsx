@@ -14,6 +14,7 @@ const CaseStudiesSection = dynamic(() => import("@/components/CaseStudiesSection
 const PartnersStrip = dynamic(() => import("@/components/PartnersStrip"));
 const FeaturedProducts = dynamic(() => import("@/components/FeaturedProducts"));
 const Process = dynamic(() => import("@/components/Process"));
+const ContactCTA = dynamic(() => import("@/components/ContactCTA"));
 
 export const revalidate = 300;
 
@@ -101,6 +102,8 @@ export default async function Home() {
             {/* ĐỐI TÁC CHIẾN LƯỢC */}
             {showPartners && <PartnersStrip partners={partners} config={config} />}
 
+            {/* KÊU GỌI HÀNH ĐỘNG CHỐT KHÁCH B2B */}
+            <ContactCTA data={aboutData} />
             
         </main>
     );

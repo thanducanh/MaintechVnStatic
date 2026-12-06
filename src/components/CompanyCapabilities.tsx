@@ -8,12 +8,12 @@ export default function CompanyCapabilities() {
   const { language } = useLanguage();
   const vi = language === "VN";
   const items = vi ? [
-    [Users, "15 nhân sự chính", "5 chuyên gia kỹ thuật, 6 kỹ thuật viên và 4 nhân sự vận hành."],
+    [Users, "Chuyên gia > 20 năm", "Đội ngũ kỹ sư nòng cốt giàu kinh nghiệm thực chiến, phối hợp mạng lưới cộng tác viên kỹ thuật theo từng dự án."],
     [Wrench, "Triển khai thực tế", "Khảo sát, thiết kế, lắp đặt, chạy thử và bàn giao thiết bị."],
     [ShieldCheck, "An toàn & đúng tiến độ", "Quy trình kỹ thuật rõ ràng, ưu tiên an toàn và hiệu quả vận hành."],
     [Layers3, "Đa ngành công nghiệp", "Cảng biển, nhà máy, F&B, kho tự động và thiết bị nâng hạ."],
   ] : [
-    [Users, "15 core employees", "5 technical experts, 6 skilled technicians and 4 operation staff."],
+    [Users, "20+ years expertise", "Core senior engineers with hands-on port & plant experience, backed by project-based specialist teams."],
     [Wrench, "Field implementation", "Survey, design, installation, commissioning and handover."],
     [ShieldCheck, "Safe & on schedule", "Clear engineering processes focused on safety and uptime."],
     [Layers3, "Cross-industry expertise", "Ports, factories, F&B, automated warehouses and lifting equipment."],

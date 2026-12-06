@@ -50,7 +50,7 @@ function safeCssColor(value: unknown, fallback: string) {
 export default function AboutPublicContent({ data, certs, partners, categories }: any) {
     const { language, t } = useLanguage();
     const isVN = language === "VN";
-    const fallbackIntroImage = "/uploads/services/1778675193146_ThietKeLapDatThietBiCang.png";
+    const fallbackIntroImage = "/images/services/1777005818916_thietkelapdatthietbinganhf7b.png";
     const [introImage, setIntroImage] = useState(data?.imageUrl || fallbackIntroImage);
     const [selectedCert, setSelectedCert] = useState<{ img: string; title: string } | null>(null);
     const [activeTab, setActiveTab] = useState<string>("");
@@ -90,9 +90,9 @@ export default function AboutPublicContent({ data, certs, partners, categories }
     const missionVal = data ? (isVN ? (data.mission ?? "") : (data.mission_en ?? data.mission ?? "")) : "";
 
     let legalInfo = { 
-        tax_id: "370288844", representative_name: "Nguyễn Đình Thanh", representative_title: "Giám đốc", representative_name_en: "Nguyen Dinh Thanh", representative_title_en: "Director",
+        tax_id: "3702888448", representative_name: "Nguyễn Đình Thanh", representative_title: "Giám đốc", representative_name_en: "Nguyen Dinh Thanh", representative_title_en: "Director",
         partners_desc_vi: "", partners_desc_en: "",
-        stat_years: 15, stat_projects: 500,
+        stat_years: 20, stat_projects: 500,
         core_values: "", core_values_en: "", legal_desc: "", legal_desc_en: "", established_year: "2020", core_business: "Dịch vụ kỹ thuật công nghiệp", core_business_en: "Industrial Technical Services", compliance_title: "Tuân thủ & Trách nhiệm", compliance_title_en: "Compliance & Responsibility", compliance_desc: "", compliance_desc_en: "", compliance_hotline: "tel:0918458399", section_badge_color: "#0f172a", legal_badge: "", legal_badge_en: "", legal_title: "", legal_title_en: "", legal_badge_visible: true,
         cta_active: false, cta_badge: "", cta_badge_en: "", cta_title: "", cta_title_en: "",
         cta_desc: "", cta_desc_en: "", cta_btn_text: "", cta_btn_text_en: "", cta_btn_link: ""
@@ -211,12 +211,12 @@ export default function AboutPublicContent({ data, certs, partners, categories }
                             <div className="absolute -bottom-8 -left-2 md:-left-8 z-20 rounded-2xl border border-slate-100 bg-white p-5 md:p-7 shadow-2xl">
                                 <div className="grid grid-cols-2 gap-5 md:gap-8">
                                     <div>
-                                        <p className="text-5xl font-semibold text-[#C8102E] tracking-tighter leading-none"><AnimatedCounter target={15} />+</p>
-                                        <p className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mt-2">{isVN ? "NĂM KINH NGHIỆM" : "YEARS OF EXPERIENCE"}</p>
+                                        <p className="text-4xl md:text-5xl font-semibold text-[#C8102E] tracking-tighter leading-none"><AnimatedCounter target={20} />+</p>
+                                        <p className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mt-2">{isVN ? "NĂM KINH NGHIỆM ĐỘI NGŨ" : "YEARS TEAM EXPERIENCE"}</p>
                                     </div>
                                     <div>
-                                        <p className="text-5xl font-semibold text-slate-900 tracking-tighter leading-none"><AnimatedCounter target={500} />+</p>
-                                        <p className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mt-2">{isVN ? "DỰ ÁN HOÀN THÀNH" : "COMPLETED PROJECTS"}</p>
+                                        <p className="text-4xl md:text-5xl font-semibold text-slate-900 tracking-tighter leading-none">24/7</p>
+                                        <p className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mt-2">{isVN ? "HỖ TRỢ KỸ THUẬT" : "TECHNICAL SUPPORT"}</p>
                                     </div>
                                 </div>
                             </div>
