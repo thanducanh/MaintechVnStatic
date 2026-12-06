@@ -83,7 +83,7 @@ export const services = [
       "Dịch vụ bảo trì giúp thiết bị hoạt động ổn định, an toàn và giảm thời gian dừng máy.",
     category: "BẢO TRÌ SỬA CHỮA",
     imageUrl:
-      "/images/services/service-port-maintenance.jpg",
+      "/uploads/services/1778675416166_BaoTriThietBiNganhCang.png",
     icon: "wrench",
     status: "HIỂN THỊ",
     isActive: true,
@@ -106,7 +106,7 @@ export const services = [
       "Đội ngũ kỹ thuật Maintech hỗ trợ kiểm tra, bảo dưỡng và khắc phục sự cố thiết bị.",
     category: "BẢO TRÌ SỬA CHỮA",
     imageUrl:
-      "/images/services/1777005818916_thietkelapdatthietbinganhf7b.png",
+      "/uploads/services/1778675382663_ThietKeLapDatNganhFB.png",
     icon: "settings",
     status: "HIỂN THỊ",
     isActive: true,
@@ -129,7 +129,7 @@ export const services = [
       "Cung cấp giải pháp thiết bị nâng hạ phù hợp với quy mô và yêu cầu của từng nhà máy.",
     category: "THIẾT KẾ THI CÔNG",
     imageUrl:
-      "/images/services/1777006160162_thietkelapdatthietbicang.png",
+      "/uploads/services/1778675397430_ThietKeLapDatThietBiNangHa.png",
     icon: "gauge",
     status: "HIỂN THỊ",
     isActive: true,
