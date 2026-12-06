@@ -1,7 +1,6 @@
 // 📍 File: src/components/CaseStudiesSection.tsx
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import {
@@ -13,6 +12,9 @@ import {
     Phone,
     FileDown,
     Wrench,
+    Anchor,
+    Factory,
+    Layers,
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { caseStudies, type CaseStudyItem } from "@/data/case-studies";
@@ -101,52 +103,65 @@ export default function CaseStudiesSection() {
                     })}
                 </div>
 
-                {/* Project Cards Grid */}
-                <div className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-2">
-                    {filtered.map((project) => (
-                        <article
-                            key={project.id}
-                            onClick={() => setSelectedProject(project)}
-                            className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#C8102E]/50 hover:shadow-xl"
-                        >
-                            {/* Photo Header */}
-                            <div className="relative h-56 w-full overflow-hidden bg-slate-900 sm:h-64">
-                                <Image
-                                    src={project.imageUrl}
-                                    alt={isVN ? project.title_vi : project.title_en}
-                                    fill
-                                    sizes="(max-width: 768px) 100vw, 50vw"
-                                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/15 to-transparent" />
-                                <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
-                                    <span className="rounded-md bg-[#C8102E] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow">
+                {/* Project Cards Grid — Clean B2B Technical Dossier Cards (Zero repeated AI photos) */}
+                <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+                    {filtered.map((project, idx) => {
+                        const isPort = project.category === "PORT";
+                        const isFb = project.category === "FB";
+                        const accentTop = isPort
+                            ? "border-t-[#C8102E]"
+                            : isFb
+                            ? "border-t-emerald-600"
+                            : "border-t-sky-600";
+                        const badgeStyle = isPort
+                            ? "bg-rose-50 text-[#C8102E] border-rose-200"
+                            : isFb
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            : "bg-sky-50 text-sky-700 border-sky-200";
+                        const IconComp = isPort ? Anchor : isFb ? Factory : Layers;
+
+                        return (
+                            <article
+                                key={project.id}
+                                onClick={() => setSelectedProject(project)}
+                                className={`group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200 border-t-4 ${accentTop} bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl`}
+                            >
+                                {/* Top Dossier Header */}
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span
+                                        className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${badgeStyle}`}
+                                    >
+                                        <IconComp className="h-3.5 w-3.5" />
                                         {isVN ? project.categoryLabel_vi : project.categoryLabel_en}
                                     </span>
-                                    <span className="inline-flex items-center gap-1 rounded-md bg-white/95 px-2.5 py-1 text-[11px] font-bold text-slate-800 shadow-sm">
-                                        <Calendar className="h-3 w-3 text-[#C8102E]" />
-                                        {project.year}
-                                    </span>
+                                    <div className="flex items-center gap-2">
+                                        <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-500">
+                                            PRJ-0{idx + 1}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-700">
+                                            <Calendar className="h-3 w-3 text-[#C8102E]" />
+                                            {project.year}
+                                        </span>
+                                    </div>
                                 </div>
-                                <div className="absolute bottom-3 left-4 right-4 flex items-center gap-1.5 text-xs font-semibold text-white">
-                                    <MapPin className="h-3.5 w-3.5 shrink-0 text-[#ff4d6a]" />
+
+                                <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                                    <MapPin className="h-3.5 w-3.5 shrink-0 text-[#C8102E]" />
                                     <span className="truncate">
                                         {isVN ? project.location_vi : project.location_en}
                                     </span>
                                 </div>
-                            </div>
 
-                            {/* Body */}
-                            <div className="flex flex-1 flex-col p-6">
-                                <h3 className="text-lg font-extrabold leading-snug text-slate-900 transition-colors group-hover:text-[#C8102E]">
+                                {/* Title & Summary */}
+                                <h3 className="mt-3 text-lg font-extrabold leading-snug text-slate-900 transition-colors group-hover:text-[#C8102E]">
                                     {isVN ? project.title_vi : project.title_en}
                                 </h3>
-                                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                                <p className="mt-2.5 flex-1 text-sm leading-relaxed text-slate-600">
                                     {isVN ? project.summary_vi : project.summary_en}
                                 </p>
 
                                 {/* Key Metrics */}
-                                <div className="mt-5 grid grid-cols-3 gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50 p-3">
+                                <div className="mt-5 grid grid-cols-3 gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50 p-3.5">
                                     {project.metrics.map((m, i) => (
                                         <div key={i} className="text-center">
                                             <p className="text-sm font-black text-slate-900 sm:text-base">
@@ -176,9 +191,9 @@ export default function CaseStudiesSection() {
                                         <ArrowUpRight className="h-4 w-4" />
                                     </span>
                                 </div>
-                            </div>
-                        </article>
-                    ))}
+                            </article>
+                        );
+                    })}
                 </div>
             </div>
 
@@ -201,24 +216,15 @@ export default function CaseStudiesSection() {
                             <X className="h-5 w-5" />
                         </button>
 
-                        <div className="relative h-60 w-full bg-slate-900 sm:h-72">
-                            <Image
-                                src={selectedProject.imageUrl}
-                                alt={isVN ? selectedProject.title_vi : selectedProject.title_en}
-                                fill
-                                className="object-cover"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent" />
-                            <div className="absolute bottom-4 left-6 right-12">
-                                <span className="rounded bg-[#C8102E] px-2.5 py-1 text-[11px] font-bold uppercase text-white">
-                                    {isVN
-                                        ? selectedProject.categoryLabel_vi
-                                        : selectedProject.categoryLabel_en}
-                                </span>
-                                <h3 className="mt-2 text-xl font-black text-white sm:text-2xl">
-                                    {isVN ? selectedProject.title_vi : selectedProject.title_en}
-                                </h3>
-                            </div>
+                        <div className="bg-[#0B1221] px-6 py-6 pr-14 text-white sm:px-8 sm:py-7">
+                            <span className="inline-block rounded bg-[#C8102E] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+                                {isVN
+                                    ? selectedProject.categoryLabel_vi
+                                    : selectedProject.categoryLabel_en}
+                            </span>
+                            <h3 className="mt-3 text-xl font-black leading-snug text-white sm:text-2xl">
+                                {isVN ? selectedProject.title_vi : selectedProject.title_en}
+                            </h3>
                         </div>
 
                         <div className="p-6 sm:p-8">
