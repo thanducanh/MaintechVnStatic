@@ -45,6 +45,9 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "10mb",
       allowedOrigins: [
+        "*.ts.net",
+        "operation.tail8ab181.ts.net",
+        "op-mainpc.tail8ab181.ts.net:8443",
         "*.trycloudflare.com",
         "maintechvn.com.vn",
         "*.maintechvn.com.vn",
@@ -52,8 +55,10 @@ const nextConfig: NextConfig = {
         "*.maintechvn.com",
         "100.95.186.46:3001",
         "100.95.186.46:3002",
+        "100.119.211.27:3002",
         "192.168.1.106:3001",
         "192.168.1.106:3002",
+        "192.168.1.107:3002",
         "localhost:3001",
         "localhost:3002",
         "127.0.0.1:3001",

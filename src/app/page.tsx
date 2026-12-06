@@ -16,7 +16,7 @@ const FeaturedProducts = dynamic(() => import("@/components/FeaturedProducts"));
 const Process = dynamic(() => import("@/components/Process"));
 const ContactCTA = dynamic(() => import("@/components/ContactCTA"));
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 
 

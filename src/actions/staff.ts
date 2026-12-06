@@ -155,7 +155,7 @@ export async function getAllStaff() {
 }
 
 export async function getPublicExpertTeam() {
-  if (!process.env.DATABASE_URL) {
+  if (process.env.VERCEL === "1" || !process.env.DATABASE_URL) {
     return null;
   }
   try {
