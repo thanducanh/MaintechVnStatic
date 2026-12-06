@@ -50,7 +50,7 @@ function safeCssColor(value: unknown, fallback: string) {
 export default function AboutPublicContent({ data, certs, partners, categories }: any) {
     const { language, t } = useLanguage();
     const isVN = language === "VN";
-    const fallbackIntroImage = "/images/services/1777005818916_thietkelapdatthietbinganhf7b.png";
+    const fallbackIntroImage = "/uploads/services/1778675193146_ThietKeLapDatThietBiCang.png";
     const [introImage, setIntroImage] = useState(data?.imageUrl || fallbackIntroImage);
     const [selectedCert, setSelectedCert] = useState<{ img: string; title: string } | null>(null);
     const [activeTab, setActiveTab] = useState<string>("");

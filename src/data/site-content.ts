@@ -37,7 +37,7 @@ export const siteConfig = {
     title: "GIẢI PHÁP KỸ THUẬT PHÙ HỢP CHO DOANH NGHIỆP",
     description:
       "Maintech Vietnam cung cấp thiết bị, giải pháp kỹ thuật và dịch vụ bảo trì cho các doanh nghiệp công nghiệp.",
-    imageUrl: "/images/services/1777005818916_thietkelapdatthietbinganhf7b.png",
+    imageUrl: "/uploads/services/1778675193146_ThietKeLapDatThietBiCang.png",
   },
 };
 
