@@ -75,15 +75,27 @@ export default function OurExpertTeam({ config }: { config?: any }) {
                 {team?.show_filters && filterOptions.length > 1 && <div className="mb-8 flex flex-wrap justify-center gap-2">
                     {filterOptions.map((filter: any) => <button key={filter.id} type="button" onClick={() => setActiveFilter(filter.id)} className={`rounded-full border px-4 py-2 text-[11px] font-bold transition ${activeFilter === filter.id ? "border-[#C8102E] bg-[#C8102E] text-white" : "border-slate-200 bg-white text-slate-500 hover:border-[#C8102E] hover:text-[#C8102E]"}`}>{filter.label}</button>)}
                 </div>}
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+                <div
+                    className={`grid gap-6 ${
+                        visibleMembers.length === 1
+                            ? "mx-auto max-w-sm grid-cols-1"
+                            : visibleMembers.length === 2
+                            ? "mx-auto max-w-3xl grid-cols-1 md:grid-cols-2"
+                            : visibleMembers.length === 3
+                            ? "mx-auto max-w-5xl grid-cols-1 md:grid-cols-3"
+                            : "grid-cols-1 md:grid-cols-2 lg:grid-cols-4"
+                    }`}
+                >
                     {visibleMembers.map((member: any, index: number) => (
-                        <article key={`${member.name}-${index}`} onClick={() => setSelectedMember(member)} className="group relative h-[440px] cursor-pointer overflow-hidden bg-slate-900 shadow-lg">
+                        <article key={`${member.name}-${index}`} onClick={() => setSelectedMember(member)} className="group relative h-[440px] cursor-pointer overflow-hidden rounded-xl bg-slate-900 shadow-lg">
                             <Portrait member={member} />
                             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
                             <div className="absolute bottom-0 w-full p-6">
                                 <h3 className="text-xl font-black uppercase text-white">{textValue(isVN ? member.name : (member.name_en || member.name), isVN ? "vi" : "en")}</h3>
                                 <p className="mt-2 text-sm font-bold uppercase tracking-wider text-[#C8102E]">{textValue(isVN ? (member.role_vi || member.role_en) : (member.role_en || member.role_vi), isVN ? "vi" : "en")}</p>
-                                <span className="mt-3 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/90">{(member.credentials || []).length} {isVN ? "chứng chỉ" : "certificates"}</span>
+                                {(member.credentials || []).length > 0 && (
+                                    <span className="mt-3 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/90">{(member.credentials || []).length} {isVN ? "chứng chỉ" : "certificates"}</span>
+                                )}
                             </div>
                         </article>
                     ))}
