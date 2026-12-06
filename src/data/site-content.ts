@@ -60,7 +60,7 @@ export const services = [
       "Maintech cung cấp giải pháp thiết kế, lắp đặt và tích hợp thiết bị cảng biển.",
     category: "THIẾT KẾ THI CÔNG",
     imageUrl:
-      "/uploads/services/1778675193146_ThietKeLapDatThietBiCang.png",
+      "/images/services/service-port-install.jpg",
     icon: "factory",
     status: "HIỂN THỊ",
     isActive: true,
@@ -83,7 +83,7 @@ export const services = [
       "Dịch vụ bảo trì giúp thiết bị hoạt động ổn định, an toàn và giảm thời gian dừng máy.",
     category: "BẢO TRÌ SỬA CHỮA",
     imageUrl:
-      "/uploads/services/1778675523223_BaoTriThietBiCang.png",
+      "/images/services/service-port-maintenance.jpg",
     icon: "wrench",
     status: "HIỂN THỊ",
     isActive: true,
@@ -106,7 +106,7 @@ export const services = [
       "Đội ngũ kỹ thuật Maintech hỗ trợ kiểm tra, bảo dưỡng và khắc phục sự cố thiết bị.",
     category: "BẢO TRÌ SỬA CHỮA",
     imageUrl:
-      "/uploads/services/1778675445942_BaoTriThietBiNganhFB.png",
+      "/images/services/1777005818916_thietkelapdatthietbinganhf7b.png",
     icon: "settings",
     status: "HIỂN THỊ",
     isActive: true,
@@ -129,7 +129,7 @@ export const services = [
       "Cung cấp giải pháp thiết bị nâng hạ phù hợp với quy mô và yêu cầu của từng nhà máy.",
     category: "THIẾT KẾ THI CÔNG",
     imageUrl:
-      "/uploads/services/1778675397430_ThietKeLapDatThietBiNangHa.png",
+      "/images/services/1777006160162_thietkelapdatthietbicang.png",
     icon: "gauge",
     status: "HIỂN THỊ",
     isActive: true,
