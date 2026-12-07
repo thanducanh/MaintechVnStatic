@@ -53,28 +53,25 @@ export default async function ServiceSlugPage({ params }: { params: Promise<{ sl
         </div>
       </div>
 
-      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-12 md:px-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-16">
+      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-6 py-12 md:px-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-16">
         <article className="min-w-0">
-          <div className="relative mx-auto aspect-[16/9] w-full max-w-3xl overflow-hidden rounded-lg bg-slate-100">
+          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-slate-100 shadow-sm">
             <Image src={detailImage} alt={titleVi || "Maintech service"} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 768px" />
           </div>
           <h1 className="mt-8 text-3xl font-bold tracking-tight text-[#071b49] md:text-4xl">{titleVi}</h1>
-          <div className="mt-5 max-w-3xl whitespace-pre-line text-[15px] leading-8 text-slate-600">{contentVi}</div>
-          <ul className="mt-10 grid grid-cols-1 gap-4 border-t border-slate-200 pt-8 md:grid-cols-2">{["Khảo sát thực tế", "Thiết kế linh kiện phù hợp", "Lắp đặt và chạy thử", "Bảo trì và hỗ trợ kỹ thuật"].map((item) => <li key={item} className="flex items-center gap-3 text-slate-700"><CheckCircle2 size={18} className="text-[#C8102E]" />{item}</li>)}</ul>
-
-          <div className="mt-10">
-            <TechnicalBreakdownMatrix defaultGroup={defaultGroup} compact />
-          </div>
-
-          <h2 className="mt-14 text-2xl font-black">Dịch vụ liên quan</h2><div className="mt-5 grid gap-5 sm:grid-cols-3">{related.map((item: any, index: number) => <Link key={item.id} href={`/services/${item.slug}`} className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"><div className="relative aspect-[4/3] bg-slate-100"><Image src={item.imageUrl || "/images/maintech-page-banner.png"} alt={String(item.title_vi || item.title || "Maintech service")} fill className="object-cover" sizes="300px" /><span className="absolute right-2 top-2 text-3xl font-black text-transparent [-webkit-text-stroke:1px_white]">{String(index + 1).padStart(2, "0")}</span></div><div className="p-4"><h3 className="line-clamp-2 text-sm font-black uppercase">{item.title_vi || item.title}</h3><span className="mt-3 inline-flex items-center gap-1 text-xs font-bold uppercase text-[#C8102E]">Xem chi tiết <ArrowRight size={13} /></span></div></Link>)}</div>
+          <div className="mt-5 whitespace-pre-line text-[15px] leading-8 text-slate-600">{contentVi}</div>
+          <ul className="mt-10 grid grid-cols-1 gap-4 border-t border-slate-200 pt-8 sm:grid-cols-2">{["Khảo sát thực tế", "Thiết kế linh kiện phù hợp", "Lắp đặt và chạy thử", "Bảo trì và hỗ trợ kỹ thuật"].map((item) => <li key={item} className="flex items-center gap-3 text-slate-700"><CheckCircle2 size={18} className="shrink-0 text-[#C8102E]" />{item}</li>)}</ul>
         </article>
         <aside className="self-start lg:sticky lg:top-8">
-          <ContactForm
-            title="Gửi yêu cầu tư vấn"
-            subtitle="Đội ngũ kỹ thuật sẽ phản hồi trong vòng 24 giờ làm việc."
-            submitText="Gửi thông tin"
-            successMsg="Yêu cầu đã được gửi. Chúng tôi sẽ liên hệ lại sớm nhất."
-          />
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <ContactForm
+              compact
+              title="Gửi yêu cầu tư vấn"
+              subtitle="Đội ngũ kỹ thuật sẽ phản hồi trong vòng 24 giờ làm việc."
+              submitText="Gửi thông tin"
+              successMsg="Yêu cầu đã được gửi. Chúng tôi sẽ liên hệ lại sớm nhất."
+            />
+          </div>
           <div className="mt-5 rounded-2xl border border-slate-200 bg-[#071b49] p-6 text-white shadow-sm">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-300">
               <ShieldCheck size={15} />
@@ -100,6 +97,28 @@ export default async function ServiceSlugPage({ params }: { params: Promise<{ sl
             </Link>
           </div>
         </aside>
+      </section>
+
+      {/* FULL-WIDTH TECHNICAL BREAKDOWN MATRIX — rộng thoáng, không bị bó hẹp */}
+      <TechnicalBreakdownMatrix defaultGroup={defaultGroup} />
+
+      {/* DỊCH VỤ LIÊN QUAN */}
+      <section className="mx-auto max-w-6xl px-6 py-14 md:px-12 lg:px-16">
+        <h2 className="text-2xl font-black text-[#071b49]">Dịch vụ liên quan</h2>
+        <div className="mt-6 grid gap-5 sm:grid-cols-3">
+          {related.map((item: any, index: number) => (
+            <Link key={item.id} href={`/services/${item.slug}`} className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+              <div className="relative aspect-[4/3] bg-slate-100">
+                <Image src={item.imageUrl || "/images/maintech-page-banner.png"} alt={String(item.title_vi || item.title || "Maintech service")} fill className="object-cover transition duration-500 group-hover:scale-105" sizes="360px" />
+                <span className="absolute right-3 top-2 text-3xl font-black text-white drop-shadow">{String(index + 1).padStart(2, "0")}</span>
+              </div>
+              <div className="p-4">
+                <h3 className="line-clamp-2 text-sm font-black uppercase text-[#071b49] group-hover:text-[#C8102E]">{item.title_vi || item.title}</h3>
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold uppercase text-[#C8102E]">Xem chi tiết <ArrowRight size={13} /></span>
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
     </main>
   );

@@ -9,6 +9,7 @@ interface ContactFormProps {
   subtitle: string;
   submitText: string;
   successMsg: string;
+  compact?: boolean;
 }
 
 export default function ContactForm({
@@ -16,6 +17,7 @@ export default function ContactForm({
   subtitle,
   submitText,
   successMsg,
+  compact = false,
 }: ContactFormProps) {
   const [formState, setFormState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
@@ -117,15 +119,15 @@ export default function ContactForm({
   return (
     <div className="relative">
       {title && (
-        <div className="mb-8 text-center">
-          <h3 className="mb-2 text-2xl font-bold uppercase tracking-tight text-slate-900 sm:text-3xl">
+        <div className={compact ? "mb-5 text-left" : "mb-8 text-center"}>
+          <h3 className={compact ? "mb-1 text-lg font-extrabold uppercase tracking-tight text-[#071b49]" : "mb-2 text-2xl font-bold uppercase tracking-tight text-slate-900 sm:text-3xl"}>
             {title}
           </h3>
-          {subtitle && <p className="text-sm font-medium text-slate-500">{subtitle}</p>}
+          {subtitle && <p className={compact ? "text-xs leading-5 text-slate-500" : "text-sm font-medium text-slate-500"}>{subtitle}</p>}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className={compact ? "space-y-3.5" : "space-y-5"}>
         {/* Lớp 1: Honeypot ẩn hoàn toàn với người thật, chỉ bẫy bot tự động */}
         <div
           aria-hidden="true"
@@ -149,34 +151,34 @@ export default function ContactForm({
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className={compact ? "grid grid-cols-1 gap-3.5" : "grid grid-cols-1 gap-5 md:grid-cols-2"}>
           <input
             name="name"
             required
             placeholder="Họ và tên *"
-            className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
+            className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
           />
           <input
             name="email"
             type="email"
             placeholder="Email *"
             required
-            className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
+            className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className={compact ? "grid grid-cols-1 gap-3.5" : "grid grid-cols-1 gap-5 md:grid-cols-2"}>
           <input
             name="phone"
             required
             type="tel"
             placeholder="Số điện thoại *"
-            className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
+            className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
           />
           <input
             name="company"
             placeholder="Tên công ty / Cảng / Nhà máy"
-            className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
+            className="w-full rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#C8102E] focus:bg-white"
           />
         </div>
 
