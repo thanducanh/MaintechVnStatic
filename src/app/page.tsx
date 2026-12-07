@@ -59,18 +59,7 @@ export default async function Home() {
 
     const showHero = true;
     const showIntro = config ? config.intro?.active !== false : true;
-    const servicesContent = config?.services;
-    const showServices = config
-        ? Boolean(servicesContent && [
-            servicesContent.badge_vi,
-            servicesContent.badge_en,
-            servicesContent.title_vi,
-            servicesContent.title_en,
-            servicesContent.desc_vi,
-            servicesContent.desc_en,
-            ...(Array.isArray(servicesContent.cards) ? servicesContent.cards.flatMap((card: any) => [card?.title_vi, card?.title_en, card?.desc_vi, card?.desc_en]) : []),
-        ].some((value) => typeof value === "string" && value.trim() !== ""))
-        : true;
+    const showServices = config?.services?.active !== false && activeServices.length > 0;
     const showProducts = false;
     const showPartners = config ? config.partners?.active !== false : true;
 
