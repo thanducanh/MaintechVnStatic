@@ -24,6 +24,7 @@ import { caseStudies } from "@/data/case-studies";
 const leadershipTeam = [
     {
         name: "Nguyễn Đình Thanh",
+        initials: "ĐT",
         role_vi: "Tổng Giám đốc (CEO)",
         role_en: "Chief Executive Officer (CEO)",
         exp_vi: "Hơn 20 năm kinh nghiệm quản trị kỹ thuật, thiết bị cảng biển và hệ thống nâng hạ.",
@@ -38,11 +39,12 @@ const leadershipTeam = [
     },
     {
         name: "Trịnh Hoàn Vũ",
+        initials: "HV",
         role_vi: "Kỹ sư trưởng (Chief Engineer)",
         role_en: "Chief Engineer",
-        exp_vi: "Chuyên gia đầu ngành về cẩu bờ MHC Gottwald, cẩu RTG Kalmar và dây chuyền F&B Krones.",
-        exp_en: "Senior specialist in Gottwald MHC cranes, Kalmar RTG cranes, and Krones F&B lines.",
-        image: "/uploads/services/1778233643155_TrinhHoanVu_KalmarAsia.png",
+        exp_vi: "Hơn 18 năm kinh nghiệm lắp đặt, bảo trì cẩu bờ MHC Gottwald, cẩu RTG Kalmar và dây chuyền F&B Krones.",
+        exp_en: "18+ years in Gottwald MHC cranes, Kalmar RTG cranes, and Krones F&B production lines.",
+        image: "",
         certs: [
             "Krones E-Learning & F&B Line Systems (2015)",
             "Gottwald Mobile Harbour Crane Advanced (2010)",
@@ -51,22 +53,18 @@ const leadershipTeam = [
         ],
     },
     {
-        name: "Đồng Văn Ý",
-        role_vi: "Chuyên gia Thiết bị Nâng hạ",
-        role_en: "Lifting Equipment Specialist",
-        exp_vi: "Chuyên sâu bảo trì, sửa chữa xe nâng container Reach Stacker & thiết bị nâng cảng.",
-        exp_en: "Specialist in Reach Stacker maintenance, diagnostics, and port lifting fleet overhaul.",
-        image: "/uploads/services/1778670933630_Screenshot2026-05-13173620.png",
-        certs: ["Kalmar Reach Stackers Technical Training (2009)"],
-    },
-    {
-        name: "Mai Duy Thái",
-        role_vi: "Kỹ sư Tự động hóa",
-        role_en: "Automation Engineer",
-        exp_vi: "Chuyên gia hệ thống điện công nghiệp, PLC, biến tần và xe nâng vỏ Empty Stacker.",
-        exp_en: "Specialist in industrial electrical systems, PLC, VFDs, and Empty Container Handlers.",
-        image: "/uploads/services/1778671098437_Screenshot2026-05-13181742.png",
-        certs: ["Kalmar Empty Stackers Technical Training (2008)"],
+        name: "Thân Đức Anh",
+        initials: "ĐA",
+        role_vi: "Quản lý Hệ thống & Điều phối Dự án",
+        role_en: "Systems & Project Coordinator",
+        exp_vi: "Phụ trách hạ tầng mạng, quản trị hệ thống máy chủ, ERP và điều phối tiến độ dự án kỹ thuật B2B.",
+        exp_en: "Manages IT & network infrastructure, ERP administration, and B2B technical project coordination.",
+        image: "",
+        certs: [
+            "Cisco Certified Network Associate (CCNA) — Cisco",
+            "Cisco Certified Network Professional (CCNP) — Cisco",
+            "Microsoft Certified Solutions Associate (MCSA) — Microsoft",
+        ],
     },
 ];
 
@@ -257,7 +255,7 @@ export default function CompanyProfilePage() {
                             </div>
                             <div>
                                 <p className="text-[11px] font-bold uppercase text-slate-500">Website</p>
-                                <p className="mt-0.5 font-medium text-slate-800">https://maintechvn.com.vn</p>
+                                <p className="mt-0.5 font-medium text-slate-800">https://www.maintechvn.com.vn</p>
                             </div>
                         </div>
 
@@ -331,31 +329,39 @@ export default function CompanyProfilePage() {
                         <span className="text-xs font-bold text-slate-400">MAINTECH VIETNAM</span>
                     </div>
 
-                    <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="mt-5 grid grid-cols-1 gap-3.5">
                         {leadershipTeam.map((member) => (
                             <div
                                 key={member.name}
-                                className="flex gap-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                                className="flex gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
                             >
-                                <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white">
-                                    <Image
-                                        src={member.image}
-                                        alt={member.name}
-                                        fill
-                                        className="object-cover object-top"
-                                    />
+                                <div className="relative flex h-20 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-[#0B1221] text-white">
+                                    {member.image ? (
+                                        <Image
+                                            src={member.image}
+                                            alt={member.name}
+                                            fill
+                                            className="object-cover object-top"
+                                        />
+                                    ) : (
+                                        <span className="text-lg font-black tracking-wider text-white">
+                                            {member.initials}
+                                        </span>
+                                    )}
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                    <h3 className="text-sm font-extrabold text-slate-900">{member.name}</h3>
-                                    <p className="text-[11px] font-bold uppercase text-[#C8102E]">
-                                        {isVN ? member.role_vi : member.role_en}
-                                    </p>
-                                    <p className="mt-1 text-[11px] leading-snug text-slate-600">
+                                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                        <h3 className="text-sm font-extrabold text-slate-900">{member.name}</h3>
+                                        <p className="text-[11px] font-bold uppercase text-[#C8102E]">
+                                            {isVN ? member.role_vi : member.role_en}
+                                        </p>
+                                    </div>
+                                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
                                         {isVN ? member.exp_vi : member.exp_en}
                                     </p>
-                                    <ul className="mt-2 space-y-0.5 text-[10px] font-medium text-slate-700">
+                                    <ul className="mt-2 grid grid-cols-1 gap-x-4 gap-y-0.5 text-[11px] font-medium text-slate-700 sm:grid-cols-2">
                                         {member.certs.map((c) => (
-                                            <li key={c} className="truncate">
+                                            <li key={c}>
                                                 • {c}
                                             </li>
                                         ))}
@@ -407,27 +413,24 @@ export default function CompanyProfilePage() {
                     </div>
 
                     <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        {caseStudies.map((cs) => (
+                        {caseStudies.map((cs, idx) => (
                             <div
                                 key={cs.id}
                                 className="overflow-hidden rounded-xl border border-slate-200 bg-white"
                             >
-                                <div className="relative h-32 w-full bg-slate-900">
-                                    <Image
-                                        src={cs.imageUrl}
-                                        alt={isVN ? cs.title_vi : cs.title_en}
-                                        fill
-                                        className="object-cover"
-                                    />
-                                    <span className="absolute left-2.5 top-2.5 rounded bg-[#C8102E] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                                <div className="flex items-center justify-between border-b-2 border-[#C8102E] bg-[#0B1221] px-4 py-2.5 text-white">
+                                    <span className="rounded bg-[#C8102E] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
                                         {isVN ? cs.categoryLabel_vi : cs.categoryLabel_en}
                                     </span>
+                                    <span className="text-[10px] font-bold text-slate-300">
+                                        HS-0{idx + 1} • {cs.year}
+                                    </span>
                                 </div>
-                                <div className="p-3.5">
+                                <div className="p-4">
                                     <p className="text-[10px] font-bold uppercase text-slate-500">
-                                        {cs.year} • {isVN ? cs.location_vi : cs.location_en}
+                                        {isVN ? cs.location_vi : cs.location_en}
                                     </p>
-                                    <h3 className="mt-1 text-xs font-extrabold leading-snug text-slate-900">
+                                    <h3 className="mt-1 text-xs font-extrabold leading-snug text-[#071b49]">
                                         {isVN ? cs.title_vi : cs.title_en}
                                     </h3>
                                     <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600">
@@ -437,7 +440,7 @@ export default function CompanyProfilePage() {
                                         {cs.equipmentBrands.map((b) => (
                                             <span
                                                 key={b}
-                                                className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700"
+                                                className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700"
                                             >
                                                 {b}
                                             </span>
