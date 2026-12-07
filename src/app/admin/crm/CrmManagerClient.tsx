@@ -31,6 +31,7 @@ import {
   type CrmExtraContact,
 } from "@/lib/crm-meta";
 import CrmEmailModal from "./CrmEmailModal";
+import { getEmailCooldownStatus } from "@/lib/crm-email-template";
 
 export interface CustomerDTO {
   id: number;
@@ -190,6 +191,7 @@ export default function CrmManagerClient({
   const [statusFilter, setStatusFilter] = useState("all");
   const [industryFilter, setIndustryFilter] = useState("all");
   const [infoFilter, setInfoFilter] = useState<"all" | "complete" | "incomplete">("all");
+  const [emailCooldownFilter, setEmailCooldownFilter] = useState<"all" | "eligible" | "cooldown">("all");
 
   // Customer modal
   const [custModalOpen, setCustModalOpen] = useState(false);
@@ -314,6 +316,12 @@ export default function CrmManagerClient({
         if (infoFilter === "complete" && !isComplete) return false;
         if (infoFilter === "incomplete" && isComplete) return false;
       }
+      if (emailCooldownFilter !== "all") {
+        const parsed = parseCustomerNotes(c.notes);
+        const cd = getEmailCooldownStatus(parsed.meta.emailLogs);
+        if (emailCooldownFilter === "eligible" && cd.status === "cooldown") return false;
+        if (emailCooldownFilter === "cooldown" && cd.status !== "cooldown") return false;
+      }
       if (q) {
         const parsed = parseCustomerNotes(c.notes);
         const extraHay = (parsed.meta.extraContacts || [])
@@ -327,7 +335,7 @@ export default function CrmManagerClient({
       }
       return true;
     });
-  }, [customers, search, industryFilter, infoFilter]);
+  }, [customers, search, industryFilter, infoFilter, emailCooldownFilter]);
 
   const allIndustryOptions = useMemo(() => {
     const set = new Set<string>(INDUSTRIES.filter((i) => i !== "Khác"));
@@ -1054,6 +1062,30 @@ export default function CrmManagerClient({
                   Miền Bắc
                 </button>
               </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-sky-700">Chu kỳ 3 tháng:</span>
+                {(
+                  [
+                    { id: "all", label: "Tất cả" },
+                    { id: "eligible", label: "✅ Chưa gửi / Đến hạn (≥ 90 ngày)" },
+                    { id: "cooldown", label: "⏳ Mới gửi (< 90 ngày)" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setEmailCooldownFilter(opt.id)}
+                    className={`rounded-md border px-2 py-1 text-[11px] font-bold transition ${
+                      emailCooldownFilter === opt.id
+                        ? "border-slate-800 bg-slate-800 text-white"
+                        : "border-sky-200 bg-white text-slate-700 hover:border-slate-400"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -1069,6 +1101,7 @@ export default function CrmManagerClient({
                 const parsed = parseCustomerNotes(c.notes);
                 const totalCoop = ctCount + parsed.meta.pastCoopCount;
                 const lastMail = parsed.meta.emailLogs[0];
+                const mailCooldown = getEmailCooldownStatus(parsed.meta.emailLogs);
                 const isSelected = selectedCustomerIds.includes(c.id);
                 const completeness = getCustomerCompleteness(c);
                 return (
@@ -1114,8 +1147,19 @@ export default function CrmManagerClient({
                     <div className="rounded-lg border border-emerald-100 bg-emerald-50/40 px-3 py-1.5 text-[11px] text-slate-700 space-y-0.5">
                       {parsed.meta.coopNote && <div>📝 {renderTextWithLinks(parsed.meta.coopNote)}</div>}
                       {lastMail && (
-                        <div className="text-[10px] text-sky-700 font-medium">
-                          ✉️ Gửi mail gần nhất: {new Date(lastMail.date).toLocaleDateString("vi-VN")} ({lastMail.mode === "ERP_SMTP" ? "ERP" : "Gmail tay"})
+                        <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+                          <span className="text-sky-700">
+                            ✉️ Gửi mail gần nhất: {new Date(lastMail.date).toLocaleDateString("vi-VN")} ({lastMail.mode === "ERP_SMTP" ? "ERP" : "Gmail tay"})
+                          </span>
+                          {mailCooldown.status === "cooldown" ? (
+                            <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">
+                              ⏳ Chờ thêm {mailCooldown.daysRemaining} ngày (chu kỳ 3 tháng)
+                            </span>
+                          ) : (
+                            <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-800">
+                              ✅ Đến hạn gửi lại (≥ 90 ngày)
+                            </span>
+                          )}
                         </div>
                       )}
                     </div>

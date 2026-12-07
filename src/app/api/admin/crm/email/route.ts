@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/actions/auth";
 import { revalidatePath } from "next/cache";
 import { parseCustomerNotes, serializeCustomerNotes, type CrmEmailLog } from "@/lib/crm-meta";
+import { buildRichEmailHtml } from "@/lib/crm-email-template";
 
 function getSmtpConfig() {
   const user = process.env.SMTP_USER || process.env.MAIL_USER || "";
@@ -102,23 +103,12 @@ export async function POST(req: NextRequest) {
             .replace(/\{\{TEN_CONG_TY\}\}/g, cust.companyName)
             .replace(/\{\{NGUOI_LIEN_HE\}\}/g, cust.contactPerson || "Quý Anh/Chị");
 
-          const htmlBody = `
-            <div style="font-family: Arial, Helvetica, sans-serif; color: #0f172a; line-height: 1.65; max-width: 640px;">
-              <div style="border-bottom: 3px solid #C8102E; padding-bottom: 12px; margin-bottom: 18px;">
-                <strong style="font-size: 18px; color: #C8102E;">MAINTECH VIETNAM</strong>
-                <div style="font-size: 12px; color: #64748b;">Giải pháp Kỹ thuật Thiết bị Cảng biển, Nâng hạ &amp; Nhà máy Công nghiệp</div>
-              </div>
-              <div style="white-space: pre-wrap; font-size: 14px;">${personalized
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")}</div>
-              <div style="margin-top: 24px; padding-top: 14px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #475569;">
-                <strong>CÔNG TY TNHH MAINTECH VIETNAM</strong> (MST: 3702888448)<br/>
-                Hotline / Zalo 24/7: <strong>+84 918 458 399</strong> • Email: maintechvietnam@gmail.com<br/>
-                Trụ sở: TP. Thuận An, Tỉnh Bình Dương, Việt Nam
-              </div>
-            </div>
-          `;
+          const htmlBody = buildRichEmailHtml({
+            companyName: cust.companyName,
+            contactPerson: cust.contactPerson,
+            content,
+            campaignTag: cust.code || cust.companyName,
+          });
 
           await transporter.sendMail({
             from: `"${cfg.fromName}" <${cfg.user}>`,

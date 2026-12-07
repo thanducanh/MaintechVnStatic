@@ -16,9 +16,18 @@ import {
   Sparkles,
   AlertTriangle,
   Filter,
+  Eye,
+  Pencil,
+  Copy,
+  ShieldAlert,
 } from "lucide-react";
 import type { CustomerDTO } from "./CrmManagerClient";
 import { parseCustomerNotes } from "@/lib/crm-meta";
+import {
+  buildRichEmailHtml,
+  EMAIL_COOLDOWN_DAYS,
+  getEmailCooldownStatus,
+} from "@/lib/crm-email-template";
 
 type TemplateIndustryTag = "ALL" | "PORT" | "FB" | "HEAVY";
 
@@ -156,6 +165,7 @@ export default function CrmEmailModal({
   const [senderEmail, setSenderEmail] = useState("maintechvietnam@gmail.com");
   const [sending, setSending] = useState(false);
   const [logging, setLogging] = useState(false);
+  const [editorTab, setEditorTab] = useState<"edit" | "preview">("edit");
 
   useEffect(() => {
     fetch("/api/admin/crm/email")
@@ -194,6 +204,59 @@ export default function CrmEmailModal({
     toast.success(`Đã bỏ chọn ${mismatchedCustomers.length} khách khác ngành!`);
   };
 
+  // Detect recently emailed customers (< 90 days) to prevent spamming
+  const recentlySentCustomers = useMemo(() => {
+    return selectedCustomers.filter((c) => {
+      const parsed = parseCustomerNotes(c.notes);
+      return getEmailCooldownStatus(parsed.meta.emailLogs).status === "cooldown";
+    });
+  }, [selectedCustomers]);
+
+  const removeRecentlySentCustomers = () => {
+    const recentIds = new Set(recentlySentCustomers.map((c) => c.id));
+    setSelectedIds((prev) => prev.filter((id) => !recentIds.has(id)));
+    toast.success(
+      `Đã bỏ chọn ${recentlySentCustomers.length} khách vừa gửi trong ${EMAIL_COOLDOWN_DAYS} ngày!`
+    );
+  };
+
+  const previewTarget = selectedCustomers[0] || visibleCustomers[0] || customers[0] || null;
+  const previewHtml = useMemo(
+    () =>
+      buildRichEmailHtml({
+        companyName: previewTarget?.companyName || "Cảng Tân Cảng Cát Lái",
+        contactPerson: previewTarget?.contactPerson || "Quý Anh/Chị Phòng Kỹ thuật",
+        content,
+        campaignTag: previewTarget?.code || previewTarget?.companyName || "maintech",
+      }),
+    [previewTarget, content]
+  );
+
+  const handleCopyRichHtml = async () => {
+    const company = previewTarget?.companyName || "Quý Công ty";
+    const contact = previewTarget?.contactPerson || "Quý Anh/Chị";
+    const plainText = content
+      .replace(/\{\{TEN_CONG_TY\}\}/g, company)
+      .replace(/\{\{NGUOI_LIEN_HE\}\}/g, contact);
+    try {
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+        const htmlBlob = new Blob([previewHtml], { type: "text/html" });
+        const textBlob = new Blob([plainText], { type: "text/plain" });
+        await navigator.clipboard.write([
+          new ClipboardItem({ "text/html": htmlBlob, "text/plain": textBlob }),
+        ]);
+        toast.success(
+          "Đã copy giao diện Email đẹp! Qua Gmail / Webmail bấm Ctrl+V là hiện đủ khung màu & nút bấm."
+        );
+      } else {
+        await navigator.clipboard.writeText(plainText);
+        toast.success("Đã copy nội dung Email!");
+      }
+    } catch {
+      toast.error("Trình duyệt không cho copy HTML tự động — hãy bôi đen bản xem trước để copy.");
+    }
+  };
+
   const toggleId = (id: number) => {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
@@ -202,9 +265,14 @@ export default function CrmEmailModal({
 
   const selectAllVisibleWithEmail = () => {
     const ids = visibleCustomers
-      .filter((c) => c.email && c.email.includes("@"))
+      .filter((c) => {
+        if (!c.email || !c.email.includes("@")) return false;
+        const parsed = parseCustomerNotes(c.notes);
+        return getEmailCooldownStatus(parsed.meta.emailLogs).status !== "cooldown";
+      })
       .map((c) => c.id);
     setSelectedIds(ids);
+    toast.success(`Đã chọn ${ids.length} khách có Email & đủ hạn gửi (chưa gửi hoặc ≥ 90 ngày).`);
   };
 
   const applyTemplate = (tpl: EmailTemplate) => {
@@ -427,6 +495,7 @@ export default function CrmEmailModal({
                   const hasEmail = Boolean(c.email && c.email.includes("@"));
                   const parsed = parseCustomerNotes(c.notes);
                   const totalCoop = (c.contractCount || 0) + parsed.meta.pastCoopCount;
+                  const cooldown = getEmailCooldownStatus(parsed.meta.emailLogs);
                   return (
                     <button
                       key={c.id}
@@ -453,11 +522,23 @@ export default function CrmEmailModal({
                         <div className="truncate text-[11px] text-slate-600">
                           {hasEmail ? c.email : "⚠️ Chưa có Email"}
                         </div>
-                        {totalCoop > 0 && (
-                          <span className="mt-0.5 inline-block rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
-                            Đã hợp tác {totalCoop} lần
-                          </span>
-                        )}
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {totalCoop > 0 && (
+                            <span className="inline-block rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                              Đã hợp tác {totalCoop} lần
+                            </span>
+                          )}
+                          {cooldown.status === "cooldown" && cooldown.lastDate && (
+                            <span className="inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                              ⏳ Đã gửi {cooldown.lastDate.toLocaleDateString("vi-VN")} (chờ {cooldown.daysRemaining} ngày)
+                            </span>
+                          )}
+                          {cooldown.status === "due" && cooldown.lastDate && (
+                            <span className="inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                              ✅ Đến hạn gửi lại (≥ 3 tháng)
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </button>
                   );
@@ -517,6 +598,35 @@ export default function CrmEmailModal({
               </div>
             )}
 
+            {/* 90-Day Anti-Spam Cooldown Warning */}
+            {recentlySentCustomers.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+                <div className="flex items-start gap-2">
+                  <ShieldAlert size={16} className="mt-0.5 shrink-0 text-amber-600" />
+                  <div>
+                    <p className="font-extrabold text-amber-900">
+                      Cảnh báo chống gửi trùng (Chu kỳ {EMAIL_COOLDOWN_DAYS} ngày / 3 tháng)!
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-amber-800">
+                      Có <b>{recentlySentCustomers.length} khách hàng vừa được gửi Email trong 90 ngày qua</b> (
+                      {recentlySentCustomers
+                        .slice(0, 2)
+                        .map((c) => c.companyName)
+                        .join(", ")}
+                      {recentlySentCustomers.length > 2 ? "..." : ""}). Nên đợi đủ 3 tháng mới gửi lại để tránh bị đánh Spam.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={removeRecentlySentCustomers}
+                  className="shrink-0 rounded-lg bg-amber-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-amber-700"
+                >
+                  Bỏ {recentlySentCustomers.length} khách mới gửi (&lt; 90 ngày)
+                </button>
+              </div>
+            )}
+
             {/* Template Buttons */}
             <div>
               <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-700">
@@ -557,20 +667,72 @@ export default function CrmEmailModal({
             </div>
 
             <div>
-              <div className="mb-1 flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-700">
-                  Nội dung Email
-                </label>
-                <span className="text-[10px] text-slate-400">
-                  Tự thay: <code>{"{{TEN_CONG_TY}}"}</code>, <code>{"{{NGUOI_LIEN_HE}}"}</code>
-                </span>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setEditorTab("edit")}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold transition ${
+                      editorTab === "edit"
+                        ? "bg-white text-slate-900 shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <Pencil size={12} /> Soạn nội dung
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditorTab("preview")}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold transition ${
+                      editorTab === "preview"
+                        ? "bg-[#071b49] text-white shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <Eye size={12} /> Xem trước giao diện Email thật
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCopyRichHtml}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 transition hover:bg-indigo-100"
+                >
+                  <Copy size={12} /> Copy giao diện đẹp (dán Gmail)
+                </button>
               </div>
-              <textarea
-                rows={9}
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs leading-relaxed text-slate-800 outline-none focus:border-[#C8102E]"
-              />
+
+              {editorTab === "edit" ? (
+                <>
+                  <div className="mb-1 flex items-center justify-between">
+                    <label className="text-xs font-semibold text-slate-700">
+                      Nội dung Email
+                    </label>
+                    <span className="text-[10px] text-slate-400">
+                      Tự thay: <code>{"{{TEN_CONG_TY}}"}</code>, <code>{"{{NGUOI_LIEN_HE}}"}</code>
+                    </span>
+                  </div>
+                  <textarea
+                    rows={9}
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs leading-relaxed text-slate-800 outline-none focus:border-[#C8102E]"
+                  />
+                </>
+              ) : (
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                  <div className="flex items-center justify-between border-b border-slate-200 bg-white px-3.5 py-2 text-[11px] text-slate-600">
+                    <span>
+                      Xem trước cho: <b className="text-slate-900">{previewTarget?.companyName || "Khách mẫu"}</b>
+                    </span>
+                    <span className="font-semibold text-emerald-700">Giao diện HTML chuẩn Gmail / Outlook</span>
+                  </div>
+                  <div
+                    className="max-h-[360px] overflow-y-auto p-2"
+                    dangerouslySetInnerHTML={{ __html: previewHtml }}
+                  />
+                </div>
+              )}
             </div>
 
             {/* History Log if 1 customer selected */}
