@@ -48,7 +48,7 @@ const DEFAULT_MAINTECH_PROFILE: MaintechProfileDTO = {
   address: "25V/5 Đường Bình Hòa 22, Phường Bình Hòa, TP. Thuận An, Tỉnh Bình Dương",
   taxCode: "3702888448",
   phone: "+84 918 458 399",
-  email: "maintechvietnam@gmail.com",
+  email: "mtv@maintechvn.com.vn",
   representative: "Ông Nguyễn Đình Thanh",
   repTitle: "Tổng Giám đốc",
   bankAccount: "",
@@ -471,7 +471,7 @@ BÊN B (BÊN CUNG CẤP DỊCH VỤ): CÔNG TY TNHH MAINTECH VIETNAM
 - Mã số thuế: 3702888448
 - Địa chỉ: 25V/5 Đường Bình Hòa 22, P. Bình Hòa, TP. Thuận An, Tỉnh Bình Dương
 - Đại diện: Ông Nguyễn Đình Thanh — Chức vụ: Tổng Giám đốc
-- Điện thoại: +84 918 458 399 — Email: maintechvietnam@gmail.com
+- Điện thoại: +84 918 458 399 — Email: mtv@maintechvn.com.vn
 
 Hai bên thống nhất ký kết hợp đồng với các điều khoản sau:
 
@@ -506,7 +506,7 @@ BÊN B (NHÀ THẦU BẢO TRÌ): CÔNG TY TNHH MAINTECH VIETNAM
 - Mã số thuế: 3702888448
 - Địa chỉ: 25V/5 Đường Bình Hòa 22, P. Bình Hòa, TP. Thuận An, Tỉnh Bình Dương
 - Đại diện: Ông Nguyễn Đình Thanh — Chức vụ: Tổng Giám đốc
-- Điện thoại: +84 918 458 399 — Email: maintechvietnam@gmail.com
+- Điện thoại: +84 918 458 399 — Email: mtv@maintechvn.com.vn
 
 Hai bên đồng ý ký kết Hợp đồng Bảo trì Định kỳ (AMC) với các điều khoản sau:
 

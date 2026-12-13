@@ -28,7 +28,7 @@ BÊN A (BÊN SỬ DỤNG DỊCH VỤ): .........................................
 
 BÊN B (NHÀ THẦU BẢO TRÌ): CÔNG TY TNHH MAINTECH VIETNAM
 - Địa chỉ trụ sở: 25V/5 Đường Bình Hòa 22, Phường Bình Hòa, TP. Thuận An, Tỉnh Bình Dương
-- Mã số thuế: 3702888448 — Điện thoại: +84 918 458 399 — Email: maintechvietnam@gmail.com
+- Mã số thuế: 3702888448 — Điện thoại: +84 918 458 399 — Email: mtv@maintechvn.com.vn
 - Người đại diện: Ông Nguyễn Đình Thanh — Chức vụ: Tổng Giám đốc
 - Tài khoản ngân hàng: .................................... tại Ngân hàng: ....................................
 
@@ -101,7 +101,7 @@ BÊN A (BÊN THUÊ DỊCH VỤ): ...............................................
 
 BÊN B (ĐƠN VỊ THỰC HIỆN): CÔNG TY TNHH MAINTECH VIETNAM
 - Địa chỉ: 25V/5 Đường Bình Hòa 22, Phường Bình Hòa, TP. Thuận An, Tỉnh Bình Dương
-- Mã số thuế: 3702888448 — Điện thoại: +84 918 458 399 — Email: maintechvietnam@gmail.com
+- Mã số thuế: 3702888448 — Điện thoại: +84 918 458 399 — Email: mtv@maintechvn.com.vn
 - Người đại diện: Ông Nguyễn Đình Thanh — Chức vụ: Tổng Giám đốc
 
 Hai bên thống nhất ký kết hợp đồng với các điều khoản chi tiết sau:
@@ -485,7 +485,7 @@ Hôm nay, ngày ...... tháng ...... năm 2026, tại TP. Thuận An, Tỉnh Bì
 
 BÊN A (BÊN GIAO KHOÁN): CÔNG TY TNHH MAINTECH VIETNAM
 - Địa chỉ trụ sở: 25V/5 Đường Bình Hòa 22, Phường Bình Hòa, TP. Thuận An, Tỉnh Bình Dương
-- Mã số thuế: 3702888448 — Điện thoại: +84 918 458 399 — Email: maintechvietnam@gmail.com
+- Mã số thuế: 3702888448 — Điện thoại: +84 918 458 399 — Email: mtv@maintechvn.com.vn
 - Đại diện theo pháp luật: Ông Nguyễn Đình Thanh — Chức vụ: Tổng Giám đốc
 
 BÊN B (BÊN NHẬN KHOÁN / NHÂN SỰ THỜI VỤ):

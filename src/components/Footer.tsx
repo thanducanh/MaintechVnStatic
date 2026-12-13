@@ -39,7 +39,7 @@ export default function Footer({ config, contactData }: { config?: any; contactD
 
     const footer = config?.footer || {};
     const phone = footer.phone || contactData?.contact?.hotline || contactData?.phone || "+84 918 458 399";
-    const email = footer.email || contactData?.contact?.email || contactData?.email || "maintechvietnam@gmail.com";
+    const email = footer.email || contactData?.contact?.email || contactData?.email || "mtv@maintechvn.com.vn";
 
     const zaloValue = typeof footer.zalo === "string" ? footer.zalo.trim() : "";
     const zaloNumber = footer.zalo || "84918458399";

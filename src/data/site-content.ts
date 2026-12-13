@@ -6,7 +6,7 @@ export const siteConfig = {
   banner: "/images/maintech-page-banner.png",
 
   contact: {
-    email: "maintechvietnam@gmail.com",
+    email: "mtv@maintechvn.com.vn",
     hotline: "+84 918 458 399",
     address: "TP. Thuận An, Bình Dương, Việt Nam",
   },

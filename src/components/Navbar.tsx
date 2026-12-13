@@ -5,10 +5,58 @@ import Image from "next/image";
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Globe, User, LayoutDashboard, Settings, LogOut, ChevronDown, Wrench, Mail, Phone, MapPin, Send, MessageCircle, FileDown } from "lucide-react";
+import { Menu, X, Globe, User, LayoutDashboard, Settings, LogOut, ChevronDown, Wrench, Mail, Phone, MapPin, FileDown } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 import { motion, AnimatePresence } from "framer-motion";
+
+function ZaloBrandIcon({ className = "h-5 w-5" }: { className?: string }) {
+    return (
+        <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+            <rect x="2" y="2" width="44" height="44" rx="22" fill="#0068FF" />
+            <path
+                d="M24 10.5c-8.28 0-14.5 5.42-14.5 12.1 0 3.55 1.8 6.72 4.68 8.9-.24 2.1-1.26 4.02-2.25 5.25-.25.31.02.77.41.68 2.66-.62 5.45-1.92 7.22-3.04 1.4.35 2.9.53 4.44.53 8.28 0 14.5-5.42 14.5-12.1S32.28 10.5 24 10.5z"
+                fill="#FFFFFF"
+            />
+            <text
+                x="24"
+                y="26.2"
+                textAnchor="middle"
+                fill="#0068FF"
+                fontFamily="Arial, Helvetica, sans-serif"
+                fontWeight="900"
+                fontSize="11.2"
+                letterSpacing="-0.4"
+            >
+                Zalo
+            </text>
+        </svg>
+    );
+}
+
+function WhatsAppBrandIcon({ className = "h-5 w-5" }: { className?: string }) {
+    return (
+        <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+            <circle cx="24" cy="24" r="22" fill="#25D366" />
+            <path
+                fill="#FFFFFF"
+                d="M24.06 11.2c-7.03 0-12.74 5.71-12.74 12.74 0 2.25.59 4.44 1.71 6.37l-1.82 6.64 6.8-1.78a12.7 12.7 0 0 0 6.05 1.54h.01c7.02 0 12.74-5.71 12.74-12.74 0-3.4-1.33-6.6-3.73-9.01a12.66 12.66 0 0 0-9.02-3.76zm0 23.36h-.01a10.56 10.56 0 0 1-5.38-1.47l-.39-.23-4.03 1.06 1.08-3.93-.25-.4a10.55 10.55 0 0 1-1.62-5.65c0-5.84 4.76-10.6 10.61-10.6 2.83 0 5.49 1.1 7.49 3.11a10.52 10.52 0 0 1 3.1 7.5c0 5.84-4.76 10.61-10.6 10.61zm5.82-7.94c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.51-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.58-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.15 3.09 1.31 3.3c.16.21 2.26 3.45 5.47 4.84.76.33 1.36.53 1.82.68.77.24 1.46.21 2.02.13.62-.09 1.89-.77 2.15-1.52.27-.75.27-1.38.19-1.52-.08-.13-.29-.21-.61-.37z"
+            />
+        </svg>
+    );
+}
+
+function TelegramBrandIcon({ className = "h-5 w-5" }: { className?: string }) {
+    return (
+        <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+            <circle cx="24" cy="24" r="22" fill="#229ED9" />
+            <path
+                fill="#FFFFFF"
+                d="M34.6 14.3 11.4 23.25c-1.58.63-1.57 1.52-.29 1.91l5.95 1.86 13.78-8.69c.65-.4 1.25-.18.76.26l-11.16 10.07-.43 6.13c.62 0 .9-.28 1.25-.62l3-2.92 6.24 4.61c1.15.63 1.98.31 2.26-1.06l4.09-19.28c.42-1.68-.64-2.44-2.25-1.22z"
+            />
+        </svg>
+    );
+}
 
 const defaultNavLinks = [
     { name: "Trang Chủ", href: "/" },
@@ -76,7 +124,7 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
     // Keep the initial logo typography identical to the hydrated brand markup.
     const [headerConfig, setHeaderConfig] = useState({ logoUrl: "", brandName: "MAINTECH VIETNAM", fontFamily: "sans" });
     // Do not render stale contact data before the CMS request completes.
-    const [topbarInfo, setTopbarInfo] = useState({ email: "maintechvietnam@gmail.com", hotline: "+84 918 458 399", address: "TP. Thuận An, Bình Dương, Việt Nam" });
+    const [topbarInfo, setTopbarInfo] = useState({ email: "mtv@maintechvn.com.vn", hotline: "+84 918 458 399", address: "TP. Thuận An, Bình Dương, Việt Nam" });
     const dropdownRef = useRef<HTMLDivElement>(null);
 
     const { language, setLanguage, t } = useLanguage();
@@ -102,7 +150,7 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                     fontFamily: typeof header.fontFamily === "string" ? header.fontFamily : "sans",
                 });
                 setTopbarInfo({
-                    email: typeof topbar.email === "string" && topbar.email.trim() ? topbar.email.trim() : "maintechvietnam@gmail.com",
+                    email: typeof topbar.email === "string" && topbar.email.trim() ? topbar.email.trim() : "mtv@maintechvn.com.vn",
                     hotline: typeof topbar.hotline === "string" && topbar.hotline.trim() ? topbar.hotline.trim() : "+84 918 458 399",
                     address: typeof topbar.address === "string" && topbar.address.trim() ? topbar.address.trim() : "TP. Thuận An, Bình Dương, Việt Nam",
                 });
@@ -191,11 +239,38 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                             <span className="hidden sm:inline">{language === "VN" ? "Tiếng Việt" : "English"}</span>
                             <ChevronDown size={12} />
                         </button>
-                        <span className="hidden items-center gap-3 sm:flex"><a href={zaloHref} target="_blank" rel="noopener noreferrer" aria-label="Zalo" title="Zalo" className="text-sm font-black hover:text-white">Z</a><span className="h-5 w-px bg-white/30" /></span>
-                        <span className="hidden items-center gap-3 sm:flex"><a href={whatsappHref} target={whatsappHref.startsWith("tel:") ? undefined : "_blank"} rel={whatsappHref.startsWith("tel:") ? undefined : "noopener noreferrer"} aria-label="WhatsApp" title="WhatsApp" className="hover:text-white"><MessageCircle size={17} /></a><span className="h-5 w-px bg-white/30" /></span>
-                        <a href={telegramHref} target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram" className="hidden hover:text-white sm:block">
-                            <Send size={15} className="mr-0.5" />
-                        </a>
+                        <div className="hidden items-center gap-2 sm:flex">
+                            <a
+                                href={zaloHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Zalo"
+                                title="Zalo"
+                                className="flex h-[24px] w-[24px] items-center justify-center rounded-full bg-white/95 p-[2px] shadow-[0_1px_4px_rgba(0,0,0,0.22)] ring-1 ring-white/40 transition-all duration-200 hover:scale-110 hover:bg-white hover:shadow-md"
+                            >
+                                <ZaloBrandIcon className="h-full w-full" />
+                            </a>
+                            <a
+                                href={whatsappHref}
+                                target={whatsappHref.startsWith("tel:") ? undefined : "_blank"}
+                                rel={whatsappHref.startsWith("tel:") ? undefined : "noopener noreferrer"}
+                                aria-label="WhatsApp"
+                                title="WhatsApp"
+                                className="flex h-[24px] w-[24px] items-center justify-center rounded-full bg-white/95 p-[2px] shadow-[0_1px_4px_rgba(0,0,0,0.22)] ring-1 ring-white/40 transition-all duration-200 hover:scale-110 hover:bg-white hover:shadow-md"
+                            >
+                                <WhatsAppBrandIcon className="h-full w-full" />
+                            </a>
+                            <a
+                                href={telegramHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Telegram"
+                                title="Telegram"
+                                className="flex h-[24px] w-[24px] items-center justify-center rounded-full bg-white/95 p-[2px] shadow-[0_1px_4px_rgba(0,0,0,0.22)] ring-1 ring-white/40 transition-all duration-200 hover:scale-110 hover:bg-white hover:shadow-md"
+                            >
+                                <TelegramBrandIcon className="h-full w-full" />
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -415,10 +490,16 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                                 )}
                             </div>
 
-                            <div className="mx-5 mt-2 flex items-center gap-4 py-3 text-white/90">
-                                <a href={zaloHref} target="_blank" rel="noopener noreferrer" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-[#C8102E] transition-colors font-black text-[13px]">Z</a>
-                                <a href={whatsappHref} target={whatsappHref.startsWith("tel:") ? undefined : "_blank"} rel={whatsappHref.startsWith("tel:") ? undefined : "noopener noreferrer"} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-[#C8102E] transition-colors"><MessageCircle size={16} /></a>
-                                <a href={telegramHref} target="_blank" rel="noopener noreferrer" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 hover:bg-[#C8102E] transition-colors"><Send size={14} className="mr-0.5" /></a>
+                            <div className="mx-5 mt-2 flex items-center gap-3.5 py-3">
+                                <a href={zaloHref} target="_blank" rel="noopener noreferrer" aria-label="Zalo" title="Zalo" className="flex h-9 w-9 items-center justify-center rounded-full bg-white p-[3px] shadow-md transition-transform hover:scale-110">
+                                    <ZaloBrandIcon className="h-full w-full" />
+                                </a>
+                                <a href={whatsappHref} target={whatsappHref.startsWith("tel:") ? undefined : "_blank"} rel={whatsappHref.startsWith("tel:") ? undefined : "noopener noreferrer"} aria-label="WhatsApp" title="WhatsApp" className="flex h-9 w-9 items-center justify-center rounded-full bg-white p-[3px] shadow-md transition-transform hover:scale-110">
+                                    <WhatsAppBrandIcon className="h-full w-full" />
+                                </a>
+                                <a href={telegramHref} target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram" className="flex h-9 w-9 items-center justify-center rounded-full bg-white p-[3px] shadow-md transition-transform hover:scale-110">
+                                    <TelegramBrandIcon className="h-full w-full" />
+                                </a>
                             </div>
 
                             <div className="mx-5 mt-4 flex items-center justify-between border-t border-white/20 px-0 py-4 mb-2">

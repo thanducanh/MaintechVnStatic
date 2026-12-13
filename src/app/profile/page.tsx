@@ -251,7 +251,7 @@ export default function CompanyProfilePage() {
                             </div>
                             <div>
                                 <p className="text-[11px] font-bold uppercase text-slate-500">Email</p>
-                                <p className="mt-0.5 font-medium text-slate-800">maintechvietnam@gmail.com</p>
+                                <p className="mt-0.5 font-medium text-slate-800">mtv@maintechvn.com.vn</p>
                             </div>
                             <div>
                                 <p className="text-[11px] font-bold uppercase text-slate-500">Website</p>
@@ -489,7 +489,7 @@ export default function CompanyProfilePage() {
                                     <Phone className="h-3.5 w-3.5 text-[#ff4d6a]" /> +84 918 458 399
                                 </span>
                                 <span className="inline-flex items-center gap-1.5">
-                                    <Mail className="h-3.5 w-3.5 text-[#38bdf8]" /> maintechvietnam@gmail.com
+                                    <Mail className="h-3.5 w-3.5 text-[#38bdf8]" /> mtv@maintechvn.com.vn
                                 </span>
                                 <span className="inline-flex items-center gap-1.5">
                                     <MapPin className="h-3.5 w-3.5 text-emerald-400" /> Thuận An, Bình Dương

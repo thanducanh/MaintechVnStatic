@@ -213,7 +213,7 @@ export function buildRichEmailHtml(params: {
     <tr>
       <td style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:18px 28px;font-size:12px;color:#475569;line-height:1.65;">
         <div style="font-weight:800;color:#071b49;font-size:13px;">CÔNG TY TNHH MAINTECH VIETNAM <span style="font-weight:600;color:#64748b;">(MST: 3702888448)</span></div>
-        <div>Hotline / Zalo 24/7: <a href="tel:+84918458399" style="color:#C8102E;font-weight:700;text-decoration:none;">+84 918 458 399</a> &bull; Email: <a href="mailto:maintechvietnam@gmail.com" style="color:#0055A5;text-decoration:none;">maintechvietnam@gmail.com</a></div>
+        <div>Hotline / Zalo 24/7: <a href="tel:+84918458399" style="color:#C8102E;font-weight:700;text-decoration:none;">+84 918 458 399</a> &bull; Email: <a href="mailto:mtv@maintechvn.com.vn" style="color:#0055A5;text-decoration:none;">mtv@maintechvn.com.vn</a></div>
         <div>Website: <a href="${webUrl}" style="color:#0055A5;text-decoration:none;">https://www.maintechvn.com.vn</a> &bull; Trụ sở: TP. Thuận An, Tỉnh Bình Dương, Việt Nam</div>
       </td>
     </tr>

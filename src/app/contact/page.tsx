@@ -31,9 +31,9 @@ export default function ContactPage() {
         },
         contactInfo: {
             hotlines: ["0918 458 399"],
-            emails: ["maintechvietnam@gmail.com"],
+            emails: ["mtv@maintechvn.com.vn"],
             hotline: "0918 458 399",
-            email: "maintechvietnam@gmail.com",
+            email: "mtv@maintechvn.com.vn",
             responseTime: {
                 vi: "Cam kết phản hồi kỹ thuật trong vòng 24 giờ làm việc.",
                 en: "We commit to responding within 24 business hours."

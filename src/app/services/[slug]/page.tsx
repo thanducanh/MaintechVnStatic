@@ -86,9 +86,9 @@ export default async function ServiceSlugPage({ params }: { params: Promise<{ sl
                 <Phone size={15} className="text-[#C8102E]" />
                 +84 918 458 399
               </a>
-              <a href="mailto:maintechvietnam@gmail.com" className="flex items-center gap-2.5 text-xs text-slate-200 transition hover:text-white">
+              <a href="mailto:mtv@maintechvn.com.vn" className="flex items-center gap-2.5 text-xs text-slate-200 transition hover:text-white">
                 <Mail size={15} className="text-[#C8102E]" />
-                maintechvietnam@gmail.com
+                mtv@maintechvn.com.vn
               </a>
             </div>
             <Link href="/profile" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white/20">

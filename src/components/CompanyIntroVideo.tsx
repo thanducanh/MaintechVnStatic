@@ -111,9 +111,9 @@ const SCENES: ShowreelScene[] = [
     title_vi: "MAINTECH VIETNAM — PHẢN HỒI KHẨN < 2 GIỜ",
     title_en: "MAINTECH VIETNAM — < 2-HOUR RESPONSE SLA",
     subtitle_vi:
-      "Hotline / Zalo 24/7: +84 918 458 399 • Email: maintechvietnam@gmail.com • TP. Thuận An, Bình Dương.",
+      "Hotline / Zalo 24/7: +84 918 458 399 • Email: mtv@maintechvn.com.vn • TP. Thuận An, Bình Dương.",
     subtitle_en:
-      "24/7 Hotline / Zalo: +84 918 458 399 • Email: maintechvietnam@gmail.com • Thuan An, Binh Duong, Vietnam.",
+      "24/7 Hotline / Zalo: +84 918 458 399 • Email: mtv@maintechvn.com.vn • Thuan An, Binh Duong, Vietnam.",
     tags: ["Hotline 0918 458 399", "Zalo 24/7", "maintechvn.com.vn"],
     kenBurns: "scale-110",
   },

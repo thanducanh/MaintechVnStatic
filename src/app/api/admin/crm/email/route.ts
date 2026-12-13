@@ -26,10 +26,10 @@ export async function GET() {
     const cfg = getSmtpConfig();
     return NextResponse.json({
       smtpConfigured: cfg.configured,
-      senderEmail: cfg.user || "maintechvietnam@gmail.com",
+      senderEmail: cfg.user || "mtv@maintechvn.com.vn",
     });
   } catch {
-    return NextResponse.json({ smtpConfigured: false, senderEmail: "maintechvietnam@gmail.com" });
+    return NextResponse.json({ smtpConfigured: false, senderEmail: "mtv@maintechvn.com.vn" });
   }
 }
 

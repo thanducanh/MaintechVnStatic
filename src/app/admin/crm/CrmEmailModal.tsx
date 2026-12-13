@@ -162,7 +162,7 @@ export default function CrmEmailModal({
   const [subject, setSubject] = useState(EMAIL_TEMPLATES[0].subject);
   const [content, setContent] = useState(EMAIL_TEMPLATES[0].body);
   const [smtpConfigured, setSmtpConfigured] = useState(false);
-  const [senderEmail, setSenderEmail] = useState("maintechvietnam@gmail.com");
+  const [senderEmail, setSenderEmail] = useState("mtv@maintechvn.com.vn");
   const [sending, setSending] = useState(false);
   const [logging, setLogging] = useState(false);
   const [editorTab, setEditorTab] = useState<"edit" | "preview">("edit");
