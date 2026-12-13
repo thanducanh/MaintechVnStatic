@@ -1,6 +1,5 @@
 // 📍 File: src/app/layout.tsx
 import type { Metadata, Viewport } from "next";
-import { Montserrat, Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import { LanguageProvider } from "@/context/LanguageContext";
@@ -11,21 +10,6 @@ import CallClickTracker from "@/components/common/CallClickTracker";
 import LanguageSelectOverlay from "@/components/common/LanguageSelectOverlay";
 import PublicShell from "@/components/PublicShell";
 import RouteLoadingOverlay from "@/components/RouteLoadingOverlay";
-
-const mainFont = Montserrat({
-    subsets: ["vietnamese", "latin"],
-    weight: ["400", "600", "700", "800"],
-    variable: "--font-montserrat",
-    display: "swap",
-    preload: true,
-});
-
-const interFont = Inter({
-    subsets: ["latin"],
-    weight: ["400", "700"],
-    variable: "--font-inter",
-    display: "swap",
-});
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://maintechvn.com.vn").replace(/\/$/, "");
 
@@ -114,11 +98,15 @@ import { siteConfig } from "@/data/site-content";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
-        <html lang="vi" className={`${mainFont.variable} ${interFont.variable}`} suppressHydrationWarning>
+        <html lang="vi" suppressHydrationWarning>
             <head>
-                {/* Preconnect để tăng tốc tải font và tài nguyên */}
+                {/* Preconnect & load Google Fonts at runtime so Vercel Turbopack builds never time out */}
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+                <link
+                    rel="stylesheet"
+                    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@400;600;700;800;900&display=swap"
+                />
             </head>
             <body className="w-full min-h-screen bg-background font-sans antialiased text-foreground">
                 <LanguageProvider>
