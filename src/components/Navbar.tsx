@@ -11,51 +11,15 @@ import { useLanguage } from "@/context/LanguageContext";
 import { motion, AnimatePresence } from "framer-motion";
 
 function ZaloBrandIcon({ className = "h-full w-full" }: { className?: string }) {
-    return (
-        <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-            <rect x="0" y="0" width="48" height="48" rx="10" fill="#0068FF" />
-            <path
-                d="M24 7.5c-9.9 0-17.5 6.4-17.5 14.3 0 4.2 2.15 7.95 5.6 10.55-.28 2.5-1.5 4.75-2.7 6.2-.3.36.03.92.5.8 3.2-.74 6.5-2.28 8.6-3.6 1.68.42 3.48.65 5.5.65 9.9 0 17.5-6.4 17.5-14.6S33.9 7.5 24 7.5z"
-                fill="#FFFFFF"
-            />
-            <text
-                x="24"
-                y="26.5"
-                textAnchor="middle"
-                fill="#0068FF"
-                fontFamily="Arial, Helvetica, sans-serif"
-                fontWeight="900"
-                fontSize="13.5"
-                letterSpacing="-0.5"
-            >
-                Zalo
-            </text>
-        </svg>
-    );
+    return <img src="/icons/zalo.svg" alt="Zalo" className={`${className} object-contain`} />;
 }
 
 function WhatsAppBrandIcon({ className = "h-full w-full" }: { className?: string }) {
-    return (
-        <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-            <rect x="0" y="0" width="48" height="48" rx="10" fill="#25D366" />
-            <path
-                fill="#FFFFFF"
-                d="M24.08 8.2c-8.72 0-15.8 7.08-15.8 15.8 0 2.79.73 5.51 2.12 7.9l-2.26 8.24 8.43-2.21a15.74 15.74 0 0 0 7.5 1.91h.01c8.71 0 15.8-7.08 15.8-15.8 0-4.22-1.65-8.19-4.63-11.18a15.7 15.7 0 0 0-11.17-4.66zm0 28.97h-.01a13.1 13.1 0 0 1-6.67-1.82l-.48-.28-5 1.31 1.34-4.88-.31-.5a13.08 13.08 0 0 1-2.01-7.01c0-7.24 5.9-13.15 13.16-13.15 3.51 0 6.81 1.37 9.29 3.86a13.05 13.05 0 0 1 3.85 9.3c0 7.25-5.91 13.17-13.16 13.17zm7.22-9.85c-.4-.2-2.34-1.16-2.7-1.29-.36-.13-.63-.2-.9.2-.26.4-1.02 1.29-1.25 1.55-.23.26-.46.3-.86.1-.4-.2-1.67-.62-3.19-1.96-1.18-1.05-1.97-2.34-2.21-2.74-.23-.4-.02-.61.18-.81.18-.18.4-.46.6-.69.2-.23.26-.4.4-.66.13-.26.07-.5-.03-.7-.1-.2-.9-2.15-1.22-2.94-.32-.77-.65-.67-.9-.68h-.76c-.26 0-.7.1-1.06.5-.36.4-1.39 1.35-1.39 3.3s1.43 3.83 1.62 4.1c.2.26 2.8 4.28 6.78 6 .94.41 1.69.66 2.26.84.95.3 1.81.26 2.5.16.77-.11 2.34-.96 2.67-1.89.33-.93.33-1.72.23-1.89-.1-.16-.36-.26-.76-.46z"
-            />
-        </svg>
-    );
+    return <img src="/icons/whatsapp.svg" alt="WhatsApp" className={`${className} object-contain`} />;
 }
 
 function TelegramBrandIcon({ className = "h-full w-full" }: { className?: string }) {
-    return (
-        <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-            <rect x="0" y="0" width="48" height="48" rx="10" fill="#229ED9" />
-            <path
-                fill="#FFFFFF"
-                d="M36.8 12.1 9.1 22.8c-1.88.75-1.87 1.81-.34 2.28l7.1 2.22 16.46-10.38c.78-.48 1.49-.22.91.31L19.9 29.26l-.52 7.32c.74 0 1.07-.34 1.49-.74l3.58-3.49 7.45 5.51c1.37.75 2.36.37 2.7-1.27l4.88-23.03c.5-2-.76-2.91-2.68-1.46z"
-            />
-        </svg>
-    );
+    return <img src="/icons/telegram.svg" alt="Telegram" className={`${className} object-contain`} />;
 }
 
 const defaultNavLinks = [
@@ -239,16 +203,16 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                             <span className="hidden sm:inline">{language === "VN" ? "Tiếng Việt" : "English"}</span>
                             <ChevronDown size={12} />
                         </button>
-                        <div className="hidden items-center gap-2 sm:flex">
+                        <div className="hidden items-center gap-2.5 sm:flex">
                             <a
                                 href={zaloHref}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="Zalo"
                                 title="Zalo"
-                                className="flex h-[28px] w-[28px] items-center justify-center overflow-hidden rounded-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.28)] transition-transform duration-200 hover:scale-110"
+                                className="flex h-[22px] w-[22px] items-center justify-center transition-transform duration-200 hover:scale-110"
                             >
-                                <ZaloBrandIcon className="social-brand-svg h-full w-full" />
+                                <ZaloBrandIcon className="h-full w-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]" />
                             </a>
                             <a
                                 href={whatsappHref}
@@ -256,9 +220,9 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                                 rel={whatsappHref.startsWith("tel:") ? undefined : "noopener noreferrer"}
                                 aria-label="WhatsApp"
                                 title="WhatsApp"
-                                className="flex h-[28px] w-[28px] items-center justify-center overflow-hidden rounded-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.28)] transition-transform duration-200 hover:scale-110"
+                                className="flex h-[22px] w-[22px] items-center justify-center transition-transform duration-200 hover:scale-110"
                             >
-                                <WhatsAppBrandIcon className="social-brand-svg h-full w-full" />
+                                <WhatsAppBrandIcon className="h-full w-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]" />
                             </a>
                             <a
                                 href={telegramHref}
@@ -266,9 +230,9 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                                 rel="noopener noreferrer"
                                 aria-label="Telegram"
                                 title="Telegram"
-                                className="flex h-[28px] w-[28px] items-center justify-center overflow-hidden rounded-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.28)] transition-transform duration-200 hover:scale-110"
+                                className="flex h-[22px] w-[22px] items-center justify-center transition-transform duration-200 hover:scale-110"
                             >
-                                <TelegramBrandIcon className="social-brand-svg h-full w-full" />
+                                <TelegramBrandIcon className="h-full w-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]" />
                             </a>
                         </div>
                     </div>
@@ -491,13 +455,13 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                             </div>
 
                             <div className="mx-5 mt-2 flex items-center gap-3.5 py-3">
-                                <a href={zaloHref} target="_blank" rel="noopener noreferrer" aria-label="Zalo" title="Zalo" className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg shadow-md ring-1 ring-white/80 transition-transform hover:scale-110">
+                                <a href={zaloHref} target="_blank" rel="noopener noreferrer" aria-label="Zalo" title="Zalo" className="flex h-8 w-8 items-center justify-center transition-transform hover:scale-110">
                                     <ZaloBrandIcon className="h-full w-full" />
                                 </a>
-                                <a href={whatsappHref} target={whatsappHref.startsWith("tel:") ? undefined : "_blank"} rel={whatsappHref.startsWith("tel:") ? undefined : "noopener noreferrer"} aria-label="WhatsApp" title="WhatsApp" className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg shadow-md ring-1 ring-white/80 transition-transform hover:scale-110">
+                                <a href={whatsappHref} target={whatsappHref.startsWith("tel:") ? undefined : "_blank"} rel={whatsappHref.startsWith("tel:") ? undefined : "noopener noreferrer"} aria-label="WhatsApp" title="WhatsApp" className="flex h-8 w-8 items-center justify-center transition-transform hover:scale-110">
                                     <WhatsAppBrandIcon className="h-full w-full" />
                                 </a>
-                                <a href={telegramHref} target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram" className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg shadow-md ring-1 ring-white/80 transition-transform hover:scale-110">
+                                <a href={telegramHref} target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram" className="flex h-8 w-8 items-center justify-center transition-transform hover:scale-110">
                                     <TelegramBrandIcon className="h-full w-full" />
                                 </a>
                             </div>
