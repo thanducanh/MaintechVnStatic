@@ -10,23 +10,23 @@ import { useLanguage } from "@/context/LanguageContext";
 
 import { motion, AnimatePresence } from "framer-motion";
 
-function ZaloBrandIcon({ className = "h-5 w-5" }: { className?: string }) {
+function ZaloBrandIcon({ className = "h-full w-full" }: { className?: string }) {
     return (
         <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-            <rect x="2" y="2" width="44" height="44" rx="22" fill="#0068FF" />
+            <rect x="0" y="0" width="48" height="48" rx="10" fill="#0068FF" />
             <path
-                d="M24 10.5c-8.28 0-14.5 5.42-14.5 12.1 0 3.55 1.8 6.72 4.68 8.9-.24 2.1-1.26 4.02-2.25 5.25-.25.31.02.77.41.68 2.66-.62 5.45-1.92 7.22-3.04 1.4.35 2.9.53 4.44.53 8.28 0 14.5-5.42 14.5-12.1S32.28 10.5 24 10.5z"
+                d="M24 7.5c-9.9 0-17.5 6.4-17.5 14.3 0 4.2 2.15 7.95 5.6 10.55-.28 2.5-1.5 4.75-2.7 6.2-.3.36.03.92.5.8 3.2-.74 6.5-2.28 8.6-3.6 1.68.42 3.48.65 5.5.65 9.9 0 17.5-6.4 17.5-14.6S33.9 7.5 24 7.5z"
                 fill="#FFFFFF"
             />
             <text
                 x="24"
-                y="26.2"
+                y="26.5"
                 textAnchor="middle"
                 fill="#0068FF"
                 fontFamily="Arial, Helvetica, sans-serif"
                 fontWeight="900"
-                fontSize="11.2"
-                letterSpacing="-0.4"
+                fontSize="13.5"
+                letterSpacing="-0.5"
             >
                 Zalo
             </text>
@@ -34,25 +34,25 @@ function ZaloBrandIcon({ className = "h-5 w-5" }: { className?: string }) {
     );
 }
 
-function WhatsAppBrandIcon({ className = "h-5 w-5" }: { className?: string }) {
+function WhatsAppBrandIcon({ className = "h-full w-full" }: { className?: string }) {
     return (
         <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-            <circle cx="24" cy="24" r="22" fill="#25D366" />
+            <rect x="0" y="0" width="48" height="48" rx="10" fill="#25D366" />
             <path
                 fill="#FFFFFF"
-                d="M24.06 11.2c-7.03 0-12.74 5.71-12.74 12.74 0 2.25.59 4.44 1.71 6.37l-1.82 6.64 6.8-1.78a12.7 12.7 0 0 0 6.05 1.54h.01c7.02 0 12.74-5.71 12.74-12.74 0-3.4-1.33-6.6-3.73-9.01a12.66 12.66 0 0 0-9.02-3.76zm0 23.36h-.01a10.56 10.56 0 0 1-5.38-1.47l-.39-.23-4.03 1.06 1.08-3.93-.25-.4a10.55 10.55 0 0 1-1.62-5.65c0-5.84 4.76-10.6 10.61-10.6 2.83 0 5.49 1.1 7.49 3.11a10.52 10.52 0 0 1 3.1 7.5c0 5.84-4.76 10.61-10.6 10.61zm5.82-7.94c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.51-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.58-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66s1.15 3.09 1.31 3.3c.16.21 2.26 3.45 5.47 4.84.76.33 1.36.53 1.82.68.77.24 1.46.21 2.02.13.62-.09 1.89-.77 2.15-1.52.27-.75.27-1.38.19-1.52-.08-.13-.29-.21-.61-.37z"
+                d="M24.08 8.2c-8.72 0-15.8 7.08-15.8 15.8 0 2.79.73 5.51 2.12 7.9l-2.26 8.24 8.43-2.21a15.74 15.74 0 0 0 7.5 1.91h.01c8.71 0 15.8-7.08 15.8-15.8 0-4.22-1.65-8.19-4.63-11.18a15.7 15.7 0 0 0-11.17-4.66zm0 28.97h-.01a13.1 13.1 0 0 1-6.67-1.82l-.48-.28-5 1.31 1.34-4.88-.31-.5a13.08 13.08 0 0 1-2.01-7.01c0-7.24 5.9-13.15 13.16-13.15 3.51 0 6.81 1.37 9.29 3.86a13.05 13.05 0 0 1 3.85 9.3c0 7.25-5.91 13.17-13.16 13.17zm7.22-9.85c-.4-.2-2.34-1.16-2.7-1.29-.36-.13-.63-.2-.9.2-.26.4-1.02 1.29-1.25 1.55-.23.26-.46.3-.86.1-.4-.2-1.67-.62-3.19-1.96-1.18-1.05-1.97-2.34-2.21-2.74-.23-.4-.02-.61.18-.81.18-.18.4-.46.6-.69.2-.23.26-.4.4-.66.13-.26.07-.5-.03-.7-.1-.2-.9-2.15-1.22-2.94-.32-.77-.65-.67-.9-.68h-.76c-.26 0-.7.1-1.06.5-.36.4-1.39 1.35-1.39 3.3s1.43 3.83 1.62 4.1c.2.26 2.8 4.28 6.78 6 .94.41 1.69.66 2.26.84.95.3 1.81.26 2.5.16.77-.11 2.34-.96 2.67-1.89.33-.93.33-1.72.23-1.89-.1-.16-.36-.26-.76-.46z"
             />
         </svg>
     );
 }
 
-function TelegramBrandIcon({ className = "h-5 w-5" }: { className?: string }) {
+function TelegramBrandIcon({ className = "h-full w-full" }: { className?: string }) {
     return (
         <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-            <circle cx="24" cy="24" r="22" fill="#229ED9" />
+            <rect x="0" y="0" width="48" height="48" rx="10" fill="#229ED9" />
             <path
                 fill="#FFFFFF"
-                d="M34.6 14.3 11.4 23.25c-1.58.63-1.57 1.52-.29 1.91l5.95 1.86 13.78-8.69c.65-.4 1.25-.18.76.26l-11.16 10.07-.43 6.13c.62 0 .9-.28 1.25-.62l3-2.92 6.24 4.61c1.15.63 1.98.31 2.26-1.06l4.09-19.28c.42-1.68-.64-2.44-2.25-1.22z"
+                d="M36.8 12.1 9.1 22.8c-1.88.75-1.87 1.81-.34 2.28l7.1 2.22 16.46-10.38c.78-.48 1.49-.22.91.31L19.9 29.26l-.52 7.32c.74 0 1.07-.34 1.49-.74l3.58-3.49 7.45 5.51c1.37.75 2.36.37 2.7-1.27l4.88-23.03c.5-2-.76-2.91-2.68-1.46z"
             />
         </svg>
     );
@@ -246,7 +246,7 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                                 rel="noopener noreferrer"
                                 aria-label="Zalo"
                                 title="Zalo"
-                                className="flex h-[24px] w-[24px] items-center justify-center rounded-full bg-white/95 p-[2px] shadow-[0_1px_4px_rgba(0,0,0,0.22)] ring-1 ring-white/40 transition-all duration-200 hover:scale-110 hover:bg-white hover:shadow-md"
+                                className="flex h-[28px] w-[28px] items-center justify-center overflow-hidden rounded-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.28)] ring-[1.5px] ring-white/90 transition-all duration-200 hover:scale-110 hover:ring-white hover:shadow-md"
                             >
                                 <ZaloBrandIcon className="h-full w-full" />
                             </a>
@@ -256,7 +256,7 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                                 rel={whatsappHref.startsWith("tel:") ? undefined : "noopener noreferrer"}
                                 aria-label="WhatsApp"
                                 title="WhatsApp"
-                                className="flex h-[24px] w-[24px] items-center justify-center rounded-full bg-white/95 p-[2px] shadow-[0_1px_4px_rgba(0,0,0,0.22)] ring-1 ring-white/40 transition-all duration-200 hover:scale-110 hover:bg-white hover:shadow-md"
+                                className="flex h-[28px] w-[28px] items-center justify-center overflow-hidden rounded-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.28)] ring-[1.5px] ring-white/90 transition-all duration-200 hover:scale-110 hover:ring-white hover:shadow-md"
                             >
                                 <WhatsAppBrandIcon className="h-full w-full" />
                             </a>
@@ -266,7 +266,7 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                                 rel="noopener noreferrer"
                                 aria-label="Telegram"
                                 title="Telegram"
-                                className="flex h-[24px] w-[24px] items-center justify-center rounded-full bg-white/95 p-[2px] shadow-[0_1px_4px_rgba(0,0,0,0.22)] ring-1 ring-white/40 transition-all duration-200 hover:scale-110 hover:bg-white hover:shadow-md"
+                                className="flex h-[28px] w-[28px] items-center justify-center overflow-hidden rounded-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.28)] ring-[1.5px] ring-white/90 transition-all duration-200 hover:scale-110 hover:ring-white hover:shadow-md"
                             >
                                 <TelegramBrandIcon className="h-full w-full" />
                             </a>
@@ -491,13 +491,13 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                             </div>
 
                             <div className="mx-5 mt-2 flex items-center gap-3.5 py-3">
-                                <a href={zaloHref} target="_blank" rel="noopener noreferrer" aria-label="Zalo" title="Zalo" className="flex h-9 w-9 items-center justify-center rounded-full bg-white p-[3px] shadow-md transition-transform hover:scale-110">
+                                <a href={zaloHref} target="_blank" rel="noopener noreferrer" aria-label="Zalo" title="Zalo" className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg shadow-md ring-1 ring-white/80 transition-transform hover:scale-110">
                                     <ZaloBrandIcon className="h-full w-full" />
                                 </a>
-                                <a href={whatsappHref} target={whatsappHref.startsWith("tel:") ? undefined : "_blank"} rel={whatsappHref.startsWith("tel:") ? undefined : "noopener noreferrer"} aria-label="WhatsApp" title="WhatsApp" className="flex h-9 w-9 items-center justify-center rounded-full bg-white p-[3px] shadow-md transition-transform hover:scale-110">
+                                <a href={whatsappHref} target={whatsappHref.startsWith("tel:") ? undefined : "_blank"} rel={whatsappHref.startsWith("tel:") ? undefined : "noopener noreferrer"} aria-label="WhatsApp" title="WhatsApp" className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg shadow-md ring-1 ring-white/80 transition-transform hover:scale-110">
                                     <WhatsAppBrandIcon className="h-full w-full" />
                                 </a>
-                                <a href={telegramHref} target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram" className="flex h-9 w-9 items-center justify-center rounded-full bg-white p-[3px] shadow-md transition-transform hover:scale-110">
+                                <a href={telegramHref} target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram" className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg shadow-md ring-1 ring-white/80 transition-transform hover:scale-110">
                                     <TelegramBrandIcon className="h-full w-full" />
                                 </a>
                             </div>
