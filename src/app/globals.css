@@ -147,7 +147,7 @@
   height: 40px !important;
 }
 
-.topbar-compact svg {
+.topbar-compact svg:not(.social-brand-svg) {
   width: 14px;
   height: 14px;
 }

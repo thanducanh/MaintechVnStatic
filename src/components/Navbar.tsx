@@ -246,9 +246,9 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                                 rel="noopener noreferrer"
                                 aria-label="Zalo"
                                 title="Zalo"
-                                className="flex h-[28px] w-[28px] items-center justify-center overflow-hidden rounded-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.28)] ring-[1.5px] ring-white/90 transition-all duration-200 hover:scale-110 hover:ring-white hover:shadow-md"
+                                className="flex h-[28px] w-[28px] items-center justify-center overflow-hidden rounded-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.28)] transition-transform duration-200 hover:scale-110"
                             >
-                                <ZaloBrandIcon className="h-full w-full" />
+                                <ZaloBrandIcon className="social-brand-svg h-full w-full" />
                             </a>
                             <a
                                 href={whatsappHref}
@@ -256,9 +256,9 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                                 rel={whatsappHref.startsWith("tel:") ? undefined : "noopener noreferrer"}
                                 aria-label="WhatsApp"
                                 title="WhatsApp"
-                                className="flex h-[28px] w-[28px] items-center justify-center overflow-hidden rounded-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.28)] ring-[1.5px] ring-white/90 transition-all duration-200 hover:scale-110 hover:ring-white hover:shadow-md"
+                                className="flex h-[28px] w-[28px] items-center justify-center overflow-hidden rounded-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.28)] transition-transform duration-200 hover:scale-110"
                             >
-                                <WhatsAppBrandIcon className="h-full w-full" />
+                                <WhatsAppBrandIcon className="social-brand-svg h-full w-full" />
                             </a>
                             <a
                                 href={telegramHref}
@@ -266,9 +266,9 @@ export default function Navbar({ initialSiteLogo, initialHomepageConfig }: { ini
                                 rel="noopener noreferrer"
                                 aria-label="Telegram"
                                 title="Telegram"
-                                className="flex h-[28px] w-[28px] items-center justify-center overflow-hidden rounded-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.28)] ring-[1.5px] ring-white/90 transition-all duration-200 hover:scale-110 hover:ring-white hover:shadow-md"
+                                className="flex h-[28px] w-[28px] items-center justify-center overflow-hidden rounded-[6px] shadow-[0_1px_4px_rgba(0,0,0,0.28)] transition-transform duration-200 hover:scale-110"
                             >
-                                <TelegramBrandIcon className="h-full w-full" />
+                                <TelegramBrandIcon className="social-brand-svg h-full w-full" />
                             </a>
                         </div>
                     </div>
