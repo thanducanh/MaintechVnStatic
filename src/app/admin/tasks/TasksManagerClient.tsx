@@ -23,6 +23,7 @@ import {
   Loader2,
   Award,
   Sparkles,
+  ChevronRight,
 } from "lucide-react";
 
 export interface TaskDTO {
@@ -174,8 +175,13 @@ export default function TasksManagerClient({
   const [monthFilter, setMonthFilter] = useState<string>("ALL");
   const [kpiMonth, setKpiMonth] = useState<string>(getCurrentMonthStr());
 
-  // Lightbox image preview
+  // Lightbox image preview & Detail Modal
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+  const [viewingTaskId, setViewingTaskId] = useState<number | null>(null);
+  const viewingTask = useMemo(
+    () => (viewingTaskId ? tasks.find((x) => x.id === viewingTaskId) || null : null),
+    [tasks, viewingTaskId]
+  );
 
   // Create / Edit Task Modal (Manager)
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -751,7 +757,7 @@ export default function TasksManagerClient({
               </p>
             </div>
           ) : (
-            <div className="space-y-3.5">
+            <div className="bg-white border border-slate-200 rounded-xl shadow-sm divide-y divide-slate-100 overflow-hidden">
               {filteredTasks.map((t) => {
                 const isOverdue =
                   t.dueDate &&
@@ -760,246 +766,132 @@ export default function TasksManagerClient({
                   new Date(t.dueDate).getTime() < Date.now();
                 const duration = formatDuration(t.acceptedAt || t.createdAt, t.completedAt);
                 const actionable = canActOnTask(t);
+                const totalImages = t.assignImages.length + t.resultImages.length;
 
                 return (
                   <div
                     key={t.id}
-                    className={`bg-white border rounded-xl p-4 sm:p-5 shadow-sm transition ${
-                      t.status === "Hoàn thành"
-                        ? "border-emerald-200/90"
-                        : isOverdue
-                        ? "border-red-300 bg-red-50/10"
-                        : "border-slate-200"
+                    onClick={() => setViewingTaskId(t.id)}
+                    className={`px-4 py-3 hover:bg-slate-50/90 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+                      isOverdue ? "bg-red-50/20" : ""
                     }`}
                   >
-                    {/* Top row: Code + Priority + Status + KPI + Manager actions */}
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-mono font-bold">
+                    {/* Left: Main summary (2 compact lines) */}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[11px] font-mono font-bold shrink-0">
                           {t.code}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded border text-xs font-semibold ${
+                          className={`px-2 py-0.5 rounded border text-[11px] font-semibold shrink-0 ${
                             STATUS_STYLES[t.status] || "bg-slate-100 text-slate-700"
                           }`}
                         >
                           {t.status}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded border text-xs font-semibold ${
+                          className={`px-1.5 py-0.5 rounded border text-[11px] font-semibold shrink-0 ${
                             PRIORITY_STYLES[t.priority] || "bg-slate-100 text-slate-600"
                           }`}
                         >
-                          Ưu tiên: {t.priority}
+                          {t.priority}
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold">
-                          <Award size={12} />
-                          {t.status === "Hoàn thành"
-                            ? `${t.earnedKpiPoints}/${t.kpiPoints} điểm KPI`
-                            : `${t.kpiPoints} điểm KPI`}
-                        </span>
-                        {t.status === "Hoàn thành" && (
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold ${
-                              t.isOnTime === false
-                                ? "bg-amber-100 text-amber-800"
-                                : "bg-emerald-100 text-emerald-800"
-                            }`}
-                          >
-                            {t.isOnTime === false ? "⚠ Trễ hạn (70%)" : "✓ Đúng hạn (100%)"}
+                        {isOverdue && (
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[11px] font-bold shrink-0">
+                            <AlertTriangle size={11} /> Quá hạn
                           </span>
                         )}
-                        {isOverdue && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-100 text-red-700 text-xs font-bold">
-                            <AlertTriangle size={12} /> Quá hạn
+                        <h3 className="text-sm font-bold text-slate-900 truncate">
+                          {t.title}
+                        </h3>
+                      </div>
+
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                        <span className="inline-flex items-center gap-1 font-medium text-slate-700">
+                          <span>{t.assignerName}</span>
+                          <ArrowRight size={11} className="text-slate-400" />
+                          <span className="text-[#c8102e] font-semibold">{t.assigneeName}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock size={11} className="text-slate-400" />
+                          {t.status === "Hoàn thành" ? (
+                            <>
+                              Xong: <strong className="text-emerald-700">{formatDateTime(t.completedAt)}</strong>
+                              {duration && <span className="text-slate-400">({duration})</span>}
+                            </>
+                          ) : t.dueDate ? (
+                            <>
+                              Hạn:{" "}
+                              <strong className={isOverdue ? "text-red-600" : "text-slate-700"}>
+                                {formatDateTime(t.dueDate)}
+                              </strong>
+                            </>
+                          ) : (
+                            <>Giao: {formatDateTime(t.createdAt)}</>
+                          )}
+                        </span>
+                        {totalImages > 0 && (
+                          <span className="inline-flex items-center gap-1 text-slate-400">
+                            <ImageIcon size={11} /> {totalImages} ảnh
                           </span>
                         )}
                       </div>
-
-                      {currentUser.isManager && (
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            onClick={() => openEditModal(t)}
-                            title="Chỉnh sửa công việc"
-                            className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer"
-                          >
-                            <Pencil size={14} />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteTask(t)}
-                            disabled={busyTaskId === t.id}
-                            title="Xóa công việc"
-                            className="p-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer disabled:opacity-50"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      )}
                     </div>
 
-                    {/* Title & Description */}
-                    <h3 className="mt-2.5 text-base font-bold text-slate-900">{t.title}</h3>
-                    {t.description && (
-                      <p className="mt-1 text-sm text-slate-600 whitespace-pre-line leading-relaxed">
-                        {t.description}
-                      </p>
-                    )}
-
-                    {/* Assigned Images */}
-                    {t.assignImages.length > 0 && (
-                      <div className="mt-3">
-                        <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1.5 flex items-center gap-1">
-                          <ImageIcon size={12} /> Hình ảnh đính kèm khi giao ({t.assignImages.length})
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {t.assignImages.map((img, i) => (
-                            <button
-                              key={i}
-                              type="button"
-                              onClick={() => setLightboxUrl(img)}
-                              className="w-20 h-20 rounded-lg overflow-hidden border border-slate-200 hover:ring-2 hover:ring-[#c8102e] transition cursor-pointer"
-                            >
-                              <img
-                                src={img}
-                                alt={`Ảnh giao việc ${i + 1}`}
-                                className="w-full h-full object-cover"
-                              />
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* People & 4-Timestamp Audit Strip */}
-                    <div className="mt-3.5 pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
-                      <div className="bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-100">
-                        <div className="text-[10px] font-semibold text-slate-400 uppercase">
-                          Người giao → Tiếp nhận
-                        </div>
-                        <div className="mt-0.5 font-semibold text-slate-800 flex items-center gap-1 flex-wrap">
-                          <span>{t.assignerName}</span>
-                          <ArrowRight size={11} className="text-slate-400 shrink-0" />
-                          <span className="text-[#c8102e]">{t.assigneeName}</span>
-                        </div>
-                      </div>
-
-                      <div className="bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-100">
-                        <div className="text-[10px] font-semibold text-slate-400 uppercase">
-                          Thời gian giao
-                        </div>
-                        <div className="mt-0.5 font-medium text-slate-700">
-                          {formatDateTime(t.createdAt)}
-                        </div>
-                      </div>
-
-                      <div
-                        className={`rounded-lg px-2.5 py-2 border ${
-                          isOverdue
-                            ? "bg-red-50 border-red-200"
-                            : "bg-slate-50 border-slate-100"
+                    {/* Right: KPI pill + Quick action + View detail chevron */}
+                    <div
+                      className="flex items-center gap-2 shrink-0"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold ${
+                          t.status === "Hoàn thành"
+                            ? t.isOnTime === false
+                              ? "bg-amber-50 border-amber-200 text-amber-800"
+                              : "bg-emerald-50 border-emerald-200 text-emerald-700"
+                            : "bg-indigo-50 border-indigo-200 text-indigo-700"
                         }`}
                       >
-                        <div className="text-[10px] font-semibold text-slate-400 uppercase">
-                          Hạn hoàn thành
-                        </div>
-                        <div
-                          className={`mt-0.5 font-semibold ${
-                            isOverdue ? "text-red-700" : "text-slate-700"
-                          }`}
+                        <Award size={12} />
+                        {t.status === "Hoàn thành"
+                          ? `${t.earnedKpiPoints}/${t.kpiPoints}đ`
+                          : `${t.kpiPoints}đ`}
+                      </span>
+
+                      {actionable && t.status === "Mới giao" && (
+                        <button
+                          onClick={() => handleAcceptTask(t)}
+                          disabled={busyTaskId === t.id}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer disabled:opacity-50"
                         >
-                          {t.dueDate ? formatDateTime(t.dueDate) : "Không giới hạn"}
-                        </div>
-                      </div>
+                          {busyTaskId === t.id ? (
+                            <Loader2 size={12} className="animate-spin" />
+                          ) : (
+                            <PlayCircle size={12} />
+                          )}
+                          Tiếp nhận
+                        </button>
+                      )}
 
-                      <div className="bg-blue-50/50 rounded-lg px-2.5 py-2 border border-blue-100">
-                        <div className="text-[10px] font-semibold text-blue-600 uppercase">
-                          Thời gian tiếp nhận
-                        </div>
-                        <div className="mt-0.5 font-semibold text-blue-900">
-                          {t.acceptedAt ? formatDateTime(t.acceptedAt) : "Chưa tiếp nhận"}
-                        </div>
-                      </div>
+                      {actionable && t.status === "Đang thực hiện" && (
+                        <button
+                          onClick={() => openCompleteModal(t)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer"
+                        >
+                          <CheckCircle2 size={12} />
+                          Chốt xong
+                        </button>
+                      )}
 
-                      <div className="bg-emerald-50/50 rounded-lg px-2.5 py-2 border border-emerald-100">
-                        <div className="text-[10px] font-semibold text-emerald-700 uppercase">
-                          Thời gian hoàn thành
-                        </div>
-                        <div className="mt-0.5 font-semibold text-emerald-900">
-                          {t.completedAt ? formatDateTime(t.completedAt) : "Chưa hoàn thành"}
-                        </div>
-                        {duration && (
-                          <div className="text-[10px] text-emerald-700 mt-0.5">
-                            Xử lý trong: {duration}
-                          </div>
-                        )}
-                      </div>
+                      <button
+                        onClick={() => setViewingTaskId(t.id)}
+                        title="Xem chi tiết công việc"
+                        className="inline-flex items-center gap-0.5 px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
+                      >
+                        Chi tiết
+                        <ChevronRight size={14} />
+                      </button>
                     </div>
-
-                    {/* Locked Completion Result Panel */}
-                    {t.status === "Hoàn thành" && (
-                      <div className="mt-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5">
-                        <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800">
-                            <Lock size={13} />
-                            KẾT QUẢ THỰC HIỆN (ĐÃ CHỐT)
-                          </div>
-                          <span className="text-[11px] font-semibold text-emerald-700">
-                            Chốt lúc {formatDateTime(t.completedAt)}
-                          </span>
-                        </div>
-                        <p className="text-sm text-slate-800 whitespace-pre-line leading-relaxed">
-                          {t.resultNotes}
-                        </p>
-                        {t.resultImages.length > 0 && (
-                          <div className="mt-2.5 flex flex-wrap gap-2">
-                            {t.resultImages.map((img, i) => (
-                              <button
-                                key={i}
-                                type="button"
-                                onClick={() => setLightboxUrl(img)}
-                                className="w-20 h-20 rounded-lg overflow-hidden border border-emerald-300 hover:ring-2 hover:ring-emerald-600 transition cursor-pointer"
-                              >
-                                <img
-                                  src={img}
-                                  alt={`Ảnh kết quả ${i + 1}`}
-                                  className="w-full h-full object-cover"
-                                />
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Workflow Action Buttons for Assignee / Manager */}
-                    {actionable && t.status !== "Hoàn thành" && t.status !== "Hủy" && (
-                      <div className="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
-                        {t.status === "Mới giao" && (
-                          <button
-                            onClick={() => handleAcceptTask(t)}
-                            disabled={busyTaskId === t.id}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer disabled:opacity-50"
-                          >
-                            {busyTaskId === t.id ? (
-                              <Loader2 size={15} className="animate-spin" />
-                            ) : (
-                              <PlayCircle size={15} />
-                            )}
-                            Tiếp nhận công việc
-                          </button>
-                        )}
-
-                        {t.status === "Đang thực hiện" && (
-                          <button
-                            onClick={() => openCompleteModal(t)}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
-                          >
-                            <CheckCircle2 size={15} />
-                            Ghi kết quả & Chốt hoàn thành
-                          </button>
-                        )}
-                      </div>
-                    )}
                   </div>
                 );
               })}
@@ -1427,6 +1319,269 @@ export default function TasksManagerClient({
           </div>
         </div>
       )}
+
+      {/* MODAL 3: TASK DETAIL POPUP */}
+      {viewingTask && (() => {
+        const t = viewingTask;
+        const isOverdue =
+          t.dueDate &&
+          t.status !== "Hoàn thành" &&
+          t.status !== "Hủy" &&
+          new Date(t.dueDate).getTime() < Date.now();
+        const duration = formatDuration(t.acceptedAt || t.createdAt, t.completedAt);
+        const actionable = canActOnTask(t);
+
+        return (
+          <div
+            onClick={() => setViewingTaskId(null)}
+            className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+            >
+              {/* Modal Header */}
+              <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200 sticky top-0 bg-white z-10">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-mono font-bold">
+                      {t.code}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded border text-xs font-semibold ${
+                        STATUS_STYLES[t.status] || "bg-slate-100 text-slate-700"
+                      }`}
+                    >
+                      {t.status}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded border text-xs font-semibold ${
+                        PRIORITY_STYLES[t.priority] || "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      Ưu tiên: {t.priority}
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold">
+                      <Award size={12} />
+                      {t.status === "Hoàn thành"
+                        ? `${t.earnedKpiPoints}/${t.kpiPoints} điểm KPI`
+                        : `${t.kpiPoints} điểm KPI`}
+                    </span>
+                    {t.status === "Hoàn thành" && (
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold ${
+                          t.isOnTime === false
+                            ? "bg-amber-100 text-amber-800"
+                            : "bg-emerald-100 text-emerald-800"
+                        }`}
+                      >
+                        {t.isOnTime === false ? "⚠ Trễ hạn (70%)" : "✓ Đúng hạn (100%)"}
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="text-base font-bold text-slate-900">{t.title}</h2>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {currentUser.isManager && (
+                    <>
+                      <button
+                        onClick={() => {
+                          setViewingTaskId(null);
+                          openEditModal(t);
+                        }}
+                        title="Chỉnh sửa"
+                        className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer"
+                      >
+                        <Pencil size={15} />
+                      </button>
+                      <button
+                        onClick={async () => {
+                          await handleDeleteTask(t);
+                          setViewingTaskId(null);
+                        }}
+                        disabled={busyTaskId === t.id}
+                        title="Xóa"
+                        className="p-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer disabled:opacity-50"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </>
+                  )}
+                  <button
+                    onClick={() => setViewingTaskId(null)}
+                    className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Modal Body */}
+              <div className="p-5 space-y-4">
+                {t.description && (
+                  <div>
+                    <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-1">
+                      Nội dung yêu cầu
+                    </div>
+                    <p className="text-sm text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+                      {t.description}
+                    </p>
+                  </div>
+                )}
+
+                {t.assignImages.length > 0 && (
+                  <div>
+                    <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-1.5 flex items-center gap-1">
+                      <ImageIcon size={12} /> Hình ảnh đính kèm khi giao ({t.assignImages.length})
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {t.assignImages.map((img, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => setLightboxUrl(img)}
+                          className="w-20 h-20 rounded-lg overflow-hidden border border-slate-200 hover:ring-2 hover:ring-[#c8102e] transition cursor-pointer"
+                        >
+                          <img src={img} alt="" className="w-full h-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 5-box audit trail */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div className="bg-slate-50 rounded-lg px-3 py-2 border border-slate-100 sm:col-span-2">
+                    <div className="text-[10px] font-semibold text-slate-400 uppercase">
+                      Người giao → Người tiếp nhận
+                    </div>
+                    <div className="mt-0.5 font-semibold text-slate-800 flex items-center gap-1.5">
+                      <span>{t.assignerName}</span>
+                      <ArrowRight size={12} className="text-slate-400" />
+                      <span className="text-[#c8102e]">{t.assigneeName}</span>
+                      <span className="text-slate-400 font-normal">(@{t.assigneeUsername})</span>
+                    </div>
+                  </div>
+
+                  <div className="bg-slate-50 rounded-lg px-3 py-2 border border-slate-100">
+                    <div className="text-[10px] font-semibold text-slate-400 uppercase">
+                      Thời gian giao
+                    </div>
+                    <div className="mt-0.5 font-medium text-slate-700">
+                      {formatDateTime(t.createdAt)}
+                    </div>
+                  </div>
+
+                  <div
+                    className={`rounded-lg px-3 py-2 border ${
+                      isOverdue ? "bg-red-50 border-red-200" : "bg-slate-50 border-slate-100"
+                    }`}
+                  >
+                    <div className="text-[10px] font-semibold text-slate-400 uppercase">
+                      Hạn hoàn thành
+                    </div>
+                    <div className={`mt-0.5 font-semibold ${isOverdue ? "text-red-700" : "text-slate-700"}`}>
+                      {t.dueDate ? formatDateTime(t.dueDate) : "Không giới hạn"}
+                    </div>
+                  </div>
+
+                  <div className="bg-blue-50/60 rounded-lg px-3 py-2 border border-blue-100">
+                    <div className="text-[10px] font-semibold text-blue-600 uppercase">
+                      Thời gian tiếp nhận
+                    </div>
+                    <div className="mt-0.5 font-semibold text-blue-900">
+                      {t.acceptedAt ? formatDateTime(t.acceptedAt) : "Chưa tiếp nhận"}
+                    </div>
+                  </div>
+
+                  <div className="bg-emerald-50/60 rounded-lg px-3 py-2 border border-emerald-100">
+                    <div className="text-[10px] font-semibold text-emerald-700 uppercase">
+                      Thời gian hoàn thành
+                    </div>
+                    <div className="mt-0.5 font-semibold text-emerald-900">
+                      {t.completedAt ? formatDateTime(t.completedAt) : "Chưa hoàn thành"}
+                      {duration && (
+                        <span className="ml-1.5 text-[11px] font-normal text-emerald-700">
+                          ({duration})
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Locked Completion Result */}
+                {t.status === "Hoàn thành" && (
+                  <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5">
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800">
+                        <Lock size={13} />
+                        KẾT QUẢ THỰC HIỆN (ĐÃ CHỐT)
+                      </div>
+                      <span className="text-[11px] font-semibold text-emerald-700">
+                        Chốt lúc {formatDateTime(t.completedAt)}
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate-800 whitespace-pre-line leading-relaxed">
+                      {t.resultNotes}
+                    </p>
+                    {t.resultImages.length > 0 && (
+                      <div className="mt-2.5 flex flex-wrap gap-2">
+                        {t.resultImages.map((img, i) => (
+                          <button
+                            key={i}
+                            type="button"
+                            onClick={() => setLightboxUrl(img)}
+                            className="w-20 h-20 rounded-lg overflow-hidden border border-emerald-300 hover:ring-2 hover:ring-emerald-600 transition cursor-pointer"
+                          >
+                            <img src={img} alt="" className="w-full h-full object-cover" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Action Footer */}
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                  <button
+                    onClick={() => setViewingTaskId(null)}
+                    className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  >
+                    Đóng
+                  </button>
+                  {actionable && t.status === "Mới giao" && (
+                    <button
+                      onClick={() => handleAcceptTask(t)}
+                      disabled={busyTaskId === t.id}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm cursor-pointer disabled:opacity-50"
+                    >
+                      {busyTaskId === t.id ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <PlayCircle size={14} />
+                      )}
+                      Tiếp nhận công việc
+                    </button>
+                  )}
+                  {actionable && t.status === "Đang thực hiện" && (
+                    <button
+                      onClick={() => {
+                        setViewingTaskId(null);
+                        openCompleteModal(t);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm cursor-pointer"
+                    >
+                      <CheckCircle2 size={14} />
+                      Ghi kết quả & Chốt hoàn thành
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* LIGHTBOX VIEWER */}
       {lightboxUrl && (
