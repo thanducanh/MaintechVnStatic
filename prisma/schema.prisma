@@ -160,3 +160,29 @@ model CompanyDocument {
   createdAt      DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 }
+
+model WorkTask {
+  id               Int       @id @default(autoincrement())
+  code             String    @unique
+  title            String
+  description      String?
+  priority         String    @default("Trung bình") // Thấp | Trung bình | Cao | Khẩn cấp
+  status           String    @default("Mới giao")   // Mới giao | Đang thực hiện | Hoàn thành | Hủy
+  kpiPoints        Float     @default(10)
+  earnedKpiPoints  Float     @default(0)
+  assignerId       Int?
+  assignerUsername String?
+  assignerName     String
+  assigneeId       Int
+  assigneeUsername String
+  assigneeName     String
+  assignImagesJson String?   // JSON array of compressed image URLs/data-URLs
+  dueDate          DateTime?
+  acceptedAt       DateTime?
+  completedAt      DateTime?
+  resultNotes      String?
+  resultImagesJson String?   // JSON array of completion proof images
+  isOnTime         Boolean?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}

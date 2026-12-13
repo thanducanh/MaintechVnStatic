@@ -25,6 +25,7 @@ import {
   PenTool,
   Wrench,
   BarChart3,
+  ClipboardCheck,
 } from "lucide-react";
 import { SettingsDropdown } from "./SettingsDropdown";
 import GlobalAlertBell from "./GlobalAlertBell";
@@ -47,6 +48,7 @@ interface NavItem {
   exact?: boolean;
   superAdminOnly?: boolean;
   managerOnly?: boolean;
+  allUsers?: boolean;
 }
 
 const GROUP_ORDER = [
@@ -75,6 +77,15 @@ const NAV_ITEMS: NavItem[] = [
     permKey: "dashboard",
     group: "Điều hành",
     managerOnly: true,
+  },
+  {
+    href: "/admin/tasks",
+    label: "Công việc & KPI",
+    description: "Giao việc, theo dõi tiếp nhận – hoàn thành & tính điểm KPI nhân sự",
+    icon: ClipboardCheck,
+    permKey: "tasks",
+    group: "Điều hành",
+    allUsers: true,
   },
   {
     href: "/admin/training",
@@ -306,6 +317,7 @@ export default function AdminShell({
   const visibleNavItems = NAV_ITEMS.filter((item) => {
     if (item.superAdminOnly) return isSuperAdmin;
     if (item.managerOnly) return isManagerOrAbove;
+    if (item.allUsers) return true;
     if (isSuperAdmin || userPerms.includes("all")) return true;
     return userPerms.includes(item.permKey);
   });
