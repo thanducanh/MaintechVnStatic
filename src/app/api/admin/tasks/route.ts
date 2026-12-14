@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/actions/auth";
 import { revalidatePath } from "next/cache";
+import { sendPushNotifications } from "@/lib/push-service";
 
 function isManagerRole(session: any): boolean {
   const u = session?.user;
@@ -178,6 +179,17 @@ export async function POST(req: NextRequest) {
         dueDate: dueDate && !Number.isNaN(dueDate.getTime()) ? dueDate : null,
       },
     });
+
+    // Fire real-time phone push to assigned staff
+    sendPushNotifications(
+      {
+        title: `📋 Công việc mới (${created.code})`,
+        body: `${created.assignerName} giao cho bạn: ${created.title} (+${created.kpiPoints}đ KPI)`,
+        url: "/admin/tasks",
+        tag: `task-${created.code}`,
+      },
+      { userId: created.assigneeId, username: created.assigneeUsername }
+    ).catch(() => {});
 
     revalidatePath("/admin/tasks");
     return NextResponse.json({ success: true, task: serializeTask(created) });

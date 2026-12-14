@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
+import { sendCompanyEmailAlert, sendPushNotifications } from "@/lib/push-service";
 
 const CHALLENGE_SECRET =
   process.env.JWT_SECRET || "maintech-anti-spam-hmac-secret-2026";
@@ -161,6 +162,48 @@ export async function POST(req: NextRequest) {
         console.warn("ContactMessage DB fallback (DB offline/static):", dbErr);
       }
     }
+
+    // Real-time parallel dispatch: Email -> mtv@maintechvn.com.vn (24/7) + Web Push -> Điện thoại
+    const timeVn = new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+    const esc = (s: string) =>
+      s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br/>");
+
+    await Promise.allSettled([
+      sendCompanyEmailAlert({
+        subject: `[Maintech Web] Yêu cầu liên hệ / báo giá mới từ ${name}${company ? ` – ${company}` : ""}`,
+        replyTo: email,
+        html: `
+          <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
+            <div style="background:#c8102e;color:#fff;padding:18px 24px;">
+              <h2 style="margin:0;font-size:18px;">📩 YÊU CẦU LIÊN HỆ / BÁO GIÁ MỚI TỪ WEBSITE</h2>
+              <p style="margin:4px 0 0;font-size:12px;opacity:0.9;">Thời gian nhận: ${timeVn} (GMT+7)</p>
+            </div>
+            <div style="padding:20px 24px;color:#0f172a;font-size:14px;line-height:1.6;">
+              <table style="width:100%;border-collapse:collapse;">
+                <tr><td style="padding:6px 0;color:#64748b;width:130px;"><strong>Khách hàng:</strong></td><td style="padding:6px 0;"><strong>${esc(name)}</strong></td></tr>
+                ${company ? `<tr><td style="padding:6px 0;color:#64748b;"><strong>Công ty / Nhu cầu:</strong></td><td style="padding:6px 0;">${esc(company)}</td></tr>` : ""}
+                ${phone ? `<tr><td style="padding:6px 0;color:#64748b;"><strong>Điện thoại:</strong></td><td style="padding:6px 0;"><a href="tel:${esc(phone)}" style="color:#c8102e;font-weight:bold;">${esc(phone)}</a></td></tr>` : ""}
+                <tr><td style="padding:6px 0;color:#64748b;"><strong>Email:</strong></td><td style="padding:6px 0;"><a href="mailto:${esc(email)}">${esc(email)}</a></td></tr>
+              </table>
+              <div style="margin-top:16px;padding:14px;background:#f8fafc;border-left:4px solid #c8102e;border-radius:6px;">
+                <div style="font-size:12px;font-weight:bold;color:#64748b;margin-bottom:6px;">NỘI DUNG YÊU CẦU:</div>
+                <div>${esc(message)}</div>
+              </div>
+              <p style="margin-top:18px;font-size:12px;color:#64748b;">
+                Anh/chị có thể bấm <strong>Trả lời (Reply)</strong> trực tiếp email này để phản hồi khách hàng, hoặc xử lý trên
+                <a href="https://operation.tail8ab181.ts.net:8443/admin/messages" style="color:#c8102e;font-weight:bold;">Maintech Admin ERP</a>.
+              </p>
+            </div>
+          </div>
+        `,
+      }),
+      sendPushNotifications({
+        title: `📩 Khách hàng mới: ${name}${company ? ` (${company})` : ""}`,
+        body: `${phone ? `📞 ${phone} • ` : ""}${message.slice(0, 120)}`,
+        url: "/admin/messages",
+        tag: `contact-${Date.now()}`,
+      }),
+    ]);
 
     return NextResponse.json({ success: true });
   } catch (err) {
