@@ -45,18 +45,63 @@ export function SettingsDropdown({ isManager = false }: { isManager?: boolean })
   const [loading, setLoading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const syncPushState = async () => {
+    if (typeof window === "undefined") return;
+    const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    setPushSupported(supported);
+    if (!supported) return;
+
+    try {
+      let reg = await navigator.serviceWorker.getRegistration();
+      if (!reg) {
+        reg = await navigator.serviceWorker.register("/sw.js");
+      }
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        const readyReg = await navigator.serviceWorker.ready;
+        sub = await readyReg.pushManager.getSubscription();
+      }
+
+      if (sub) {
+        setPushEnabled(true);
+        try { localStorage.setItem("maintech_push_enabled", "1"); } catch {}
+        return;
+      }
+
+      // Auto-heal: if user had enabled push before & OS permission is still granted, silently re-subscribe
+      let wantedOn = false;
+      try { wantedOn = localStorage.getItem("maintech_push_enabled") === "1"; } catch {}
+      if (wantedOn && Notification.permission === "granted") {
+        const keyRes = await fetch("/api/admin/push/subscribe", { cache: "no-store" });
+        const keyData = await keyRes.json().catch(() => ({}));
+        if (keyRes.ok && keyData.publicKey) {
+          const readyReg = await navigator.serviceWorker.ready;
+          const newSub = await readyReg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(keyData.publicKey),
+          });
+          await fetch("/api/admin/push/subscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...newSub.toJSON(),
+              deviceLabel: navigator.userAgent.slice(0, 100),
+            }),
+          });
+          setPushEnabled(true);
+          return;
+        }
+      }
+
+      setPushEnabled(false);
+    } catch {
+      // ignore transient SW startup errors
+    }
+  };
+
   useEffect(() => {
     setMounted(true);
-    if (typeof window !== "undefined") {
-      const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-      setPushSupported(supported);
-      if (supported) {
-        navigator.serviceWorker.ready
-          .then((reg) => reg.pushManager.getSubscription())
-          .then((sub) => setPushEnabled(Boolean(sub)))
-          .catch(() => {});
-      }
-    }
+    syncPushState();
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
@@ -65,6 +110,12 @@ export function SettingsDropdown({ isManager = false }: { isManager?: boolean })
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    if (isDropdownOpen) {
+      syncPushState();
+    }
+  }, [isDropdownOpen]);
 
   const handleTogglePush = async () => {
     if (!pushSupported) {
@@ -86,6 +137,7 @@ export function SettingsDropdown({ isManager = false }: { isManager?: boolean })
           });
           await sub.unsubscribe();
         }
+        try { localStorage.removeItem("maintech_push_enabled"); } catch {}
         setPushEnabled(false);
         toast.success("Đã tắt thông báo đẩy trên thiết bị này.");
         return;
@@ -121,6 +173,7 @@ export function SettingsDropdown({ isManager = false }: { isManager?: boolean })
         throw new Error(err.error || "Lưu đăng ký thiết bị thất bại");
       }
 
+      try { localStorage.setItem("maintech_push_enabled", "1"); } catch {}
       setPushEnabled(true);
       toast.success("Đã bật thông báo đẩy về thiết bị này!");
     } catch (err: any) {
