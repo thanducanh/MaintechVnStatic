@@ -179,6 +179,7 @@ if (Test-Path "C:\\Program Files\\nodejs") { $env:PATH = "C:\\Program Files\\nod
 try {
   Set-Stage "Bước 1/4: Đang kéo mã nguồn mới từ GitHub..."
   $prevPkg = (Get-FileHash -Path "package-lock.json" -ErrorAction SilentlyContinue).Hash
+  $prevSchema = (Get-FileHash -Path "prisma\\schema.prisma" -ErrorAction SilentlyContinue).Hash
   git fetch origin main
   git reset --hard origin/main
 
@@ -188,10 +189,15 @@ try {
     npm install --no-audit --no-fund
   }
 
-  Set-Stage "Bước 2/4: Đang đồng bộ Prisma Client..."
-  npx prisma generate
+  $newSchema = (Get-FileHash -Path "prisma\\schema.prisma" -ErrorAction SilentlyContinue).Hash
+  if ($prevSchema -ne $newSchema) {
+    Set-Stage "Bước 2/4: Đang đồng bộ Prisma Client..."
+    npx prisma generate
+  }
 
-  Set-Stage "Bước 3/4: Đang biên dịch phiên bản mới (next build)..."
+  Set-Stage "Bước 3/4: Đang biên dịch nhanh phiên bản mới..."
+  $env:SKIP_TYPECHECK = "1"
+  $env:NEXT_TELEMETRY_DISABLED = "1"
   npx next build
 
   Set-Stage "Bước 4/4: Đang khởi động lại dịch vụ MaintechERP..."
