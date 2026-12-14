@@ -2,16 +2,44 @@
 
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { KeyRound, X, Settings, LogOut, Info, Database, Server, Users, MessageSquare, HardDrive, Link as LinkIcon, Github } from "lucide-react";
+import { KeyRound, X, Settings, LogOut, Info, Database, Server, Users, MessageSquare, HardDrive, Link as LinkIcon, Github, Smartphone, Send, Loader2, ArrowUpCircle, RefreshCw } from "lucide-react";
 import { changePassword, logout } from "@/actions/auth";
 import { getSystemInfo } from "@/actions/system";
 import toast from "react-hot-toast";
 
-export function SettingsDropdown() {
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+export function SettingsDropdown({ isManager = false }: { isManager?: boolean }) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [isSystemModalOpen, setIsSystemModalOpen] = useState(false);
   const [systemData, setSystemData] = useState<any>(null);
+
+  // Mobile Push Notification controls (inside Settings)
+  const [pushSupported, setPushSupported] = useState(false);
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [testBusy, setTestBusy] = useState(false);
+
+  // Manual System Update check
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<{
+    supported?: boolean;
+    hasUpdate?: boolean;
+    behindCount?: number;
+    localCommit?: string;
+    remoteCommit?: string;
+    latestMessage?: string;
+  } | null>(null);
   
   const [mounted, setMounted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -19,6 +47,16 @@ export function SettingsDropdown() {
 
   useEffect(() => {
     setMounted(true);
+    if (typeof window !== "undefined") {
+      const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+      setPushSupported(supported);
+      if (supported) {
+        navigator.serviceWorker.ready
+          .then((reg) => reg.pushManager.getSubscription())
+          .then((sub) => setPushEnabled(Boolean(sub)))
+          .catch(() => {});
+      }
+    }
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropdownOpen(false);
@@ -27,6 +65,113 @@ export function SettingsDropdown() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const handleTogglePush = async () => {
+    if (!pushSupported) {
+      toast.error("Trình duyệt này chưa hỗ trợ Push. Trên iPhone, hãy Thêm vào Màn hình chính trước!");
+      return;
+    }
+    setPushBusy(true);
+    try {
+      const reg = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+
+      if (pushEnabled) {
+        const sub = await reg.pushManager.getSubscription();
+        if (sub) {
+          await fetch("/api/admin/push/subscribe", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ endpoint: sub.endpoint }),
+          });
+          await sub.unsubscribe();
+        }
+        setPushEnabled(false);
+        toast.success("Đã tắt thông báo đẩy trên thiết bị này.");
+        return;
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        toast.error("Bạn chưa cấp quyền thông báo! Hãy bật quyền Thông báo trong cài đặt điện thoại.");
+        return;
+      }
+
+      const keyRes = await fetch("/api/admin/push/subscribe", { cache: "no-store" });
+      const keyData = await keyRes.json();
+      if (!keyRes.ok || !keyData.publicKey) {
+        throw new Error(keyData.error || "Không lấy được khóa VAPID");
+      }
+
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(keyData.publicKey),
+      });
+
+      const saveRes = await fetch("/api/admin/push/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...sub.toJSON(),
+          deviceLabel: navigator.userAgent.slice(0, 100),
+        }),
+      });
+      if (!saveRes.ok) {
+        const err = await saveRes.json().catch(() => ({}));
+        throw new Error(err.error || "Lưu đăng ký thiết bị thất bại");
+      }
+
+      setPushEnabled(true);
+      toast.success("Đã bật thông báo đẩy về thiết bị này!");
+    } catch (err: any) {
+      toast.error(err?.message || "Không thể bật thông báo đẩy");
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const handleSendTestPush = async () => {
+    setTestBusy(true);
+    try {
+      const res = await fetch("/api/admin/push/test", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gửi thử thất bại");
+      if (data.sent > 0) {
+        toast.success(`Đã gửi thông báo thử đến ${data.sent} thiết bị!`);
+      } else {
+        toast.error("Chưa có thiết bị nào đăng ký. Hãy bấm Bật trước!");
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Lỗi gửi thử thông báo");
+    } finally {
+      setTestBusy(false);
+    }
+  };
+
+  const handleCheckUpdate = async () => {
+    setCheckingUpdate(true);
+    try {
+      const res = await fetch("/api/admin/system/update", { cache: "no-store" });
+      const data = await res.json();
+      setUpdateInfo(data);
+      if (!data.supported) {
+        toast("Môi trường này tự động đồng bộ qua Vercel/GitHub.");
+      } else if (data.hasUpdate) {
+        toast.success(`Có bản cập nhật mới (${data.behindCount} thay đổi)! Bấm "Cập nhật ngay" để nâng cấp.`);
+      } else {
+        toast.success(`Hệ thống đang ở phiên bản mới nhất (${data.localCommit || "latest"})!`);
+      }
+    } catch {
+      toast.error("Không thể kiểm tra cập nhật lúc này.");
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
+
+  const triggerSystemUpdate = () => {
+    setIsDropdownOpen(false);
+    window.dispatchEvent(new CustomEvent("maintech:start-system-update"));
+  };
 
   async function handlePasswordSubmit(formData: FormData) {
     const newPassword = String(formData.get("newPassword") || "");
@@ -75,10 +220,95 @@ export function SettingsDropdown() {
       </button>
 
       {isDropdownOpen && (
-        <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-slate-100 overflow-hidden z-50 py-1">
+        <div className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden z-50 py-1.5">
+          {/* Mobile Push Notification Controls */}
+          <div className="px-3.5 py-2.5 border-b border-slate-100 bg-slate-50/70">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Smartphone
+                  size={15}
+                  className={pushEnabled ? "text-emerald-600 shrink-0" : "text-slate-500 shrink-0"}
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-slate-800 truncate">
+                    Thông báo điện thoại
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    {pushEnabled ? "Đang bật trên máy này" : "Chưa bật trên máy này"}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                {pushEnabled && (
+                  <button
+                    type="button"
+                    onClick={handleSendTestPush}
+                    disabled={testBusy}
+                    title="Gửi thông báo thử nghiệm"
+                    className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer disabled:opacity-50"
+                  >
+                    {testBusy ? <Loader2 size={11} className="animate-spin" /> : <Send size={11} />}
+                    Thử
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleTogglePush}
+                  disabled={pushBusy}
+                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-bold transition cursor-pointer disabled:opacity-50 ${
+                    pushEnabled
+                      ? "border border-slate-300 bg-white text-slate-600 hover:bg-slate-100"
+                      : "bg-[#C8102E] text-white hover:bg-[#a60d26]"
+                  }`}
+                >
+                  {pushBusy && <Loader2 size={11} className="animate-spin" />}
+                  {pushEnabled ? "Tắt" : "Bật"}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Manual System Update Controls (Manager / Admin) */}
+          {isManager && (
+            <div className="px-3.5 py-2 border-b border-slate-100">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={handleCheckUpdate}
+                  disabled={checkingUpdate}
+                  className="flex items-center gap-2 text-xs font-semibold text-slate-700 hover:text-indigo-700 cursor-pointer disabled:opacity-50"
+                >
+                  {checkingUpdate ? (
+                    <Loader2 size={14} className="animate-spin text-indigo-600" />
+                  ) : (
+                    <RefreshCw size={14} className="text-indigo-600" />
+                  )}
+                  Kiểm tra cập nhật
+                </button>
+                {updateInfo?.hasUpdate && (
+                  <button
+                    type="button"
+                    onClick={triggerSystemUpdate}
+                    className="inline-flex items-center gap-1 rounded-md bg-indigo-600 hover:bg-indigo-700 px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                  >
+                    <ArrowUpCircle size={12} />
+                    Cập nhật ({updateInfo.behindCount})
+                  </button>
+                )}
+              </div>
+              {updateInfo?.supported && (
+                <div className="mt-1 text-[10px] text-slate-400 truncate">
+                  {updateInfo.hasUpdate
+                    ? `Mới: ${updateInfo.latestMessage || updateInfo.remoteCommit}`
+                    : `Đang ở bản mới nhất (${updateInfo.localCommit})`}
+                </div>
+              )}
+            </div>
+          )}
+
           <button 
             onClick={openSystemModal}
-            className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+            className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
           >
             <Info size={16} className="text-blue-500" />
             Thông tin hệ thống
@@ -86,7 +316,7 @@ export function SettingsDropdown() {
           
           <button 
             onClick={openPasswordModal}
-            className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2"
+            className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
           >
             <KeyRound size={16} className="text-amber-500" />
             Cập nhật tài khoản
@@ -96,7 +326,7 @@ export function SettingsDropdown() {
           <form action={logout}>
             <button 
               type="submit"
-              className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-slate-50 flex items-center gap-2 font-medium"
+              className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-slate-50 flex items-center gap-2 font-medium cursor-pointer"
             >
               <LogOut size={16} />
               Đăng xuất

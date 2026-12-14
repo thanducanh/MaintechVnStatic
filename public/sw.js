@@ -1,7 +1,7 @@
 // Lightweight PWA Service Worker for Maintech ERP (v3 — Web Push enabled)
 // Caches static PWA icons for instant install; handles real-time Web Push notifications.
-const CACHE_NAME = "maintech-erp-static-v3";
-const STATIC_ASSETS = ["/icons/icon-192.png", "/icons/icon-512.png", "/manifest.webmanifest"];
+const CACHE_NAME = "maintech-erp-static-v4";
+const STATIC_ASSETS = ["/icons/icon-192.png", "/icons/icon-512.png", "/icons/badge-96.png", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -36,7 +36,7 @@ self.addEventListener("push", (event) => {
     url: "/admin",
     tag: "maintech-notification",
     icon: "/icons/icon-192.png",
-    badge: "/icons/icon-192.png",
+    badge: "/icons/badge-96.png",
   };
 
   try {
@@ -54,7 +54,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(data.title, {
       body: data.body,
       icon: data.icon || "/icons/icon-192.png",
-      badge: data.badge || "/icons/icon-192.png",
+      badge: data.badge || "/icons/badge-96.png",
       tag: data.tag || "maintech-notification",
       vibrate: [200, 100, 200],
       renotify: true,

@@ -86,7 +86,7 @@ export async function sendPushNotifications(
       url: payload.url || "/admin",
       tag: payload.tag || `maintech-${Date.now()}`,
       icon: payload.icon || "/icons/icon-192.png",
-      badge: payload.badge || "/icons/icon-192.png",
+      badge: payload.badge || "/icons/badge-96.png",
     });
 
     let sent = 0;

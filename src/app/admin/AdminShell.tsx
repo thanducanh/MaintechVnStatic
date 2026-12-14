@@ -30,6 +30,7 @@ import {
 import { SettingsDropdown } from "./SettingsDropdown";
 import GlobalAlertBell from "./GlobalAlertBell";
 import DbStatusMonitor from "./DbStatusMonitor";
+import SystemUpdateOverlay from "./SystemUpdateOverlay";
 
 export interface CurrentAdminUser {
   username: string;
@@ -596,12 +597,13 @@ export default function AdminShell({
               Xem Web
             </a>
             <GlobalAlertBell />
-            <SettingsDropdown />
+            <SettingsDropdown isManager={isManagerOrAbove} />
           </div>
         </header>
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-5 pb-20 md:pb-5">
           <div className="mx-auto w-full max-w-[1600px]">
+            <SystemUpdateOverlay isManager={isManagerOrAbove} />
             <DbStatusMonitor
               isExecutive={
                 !currentUser ||
