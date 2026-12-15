@@ -10,6 +10,9 @@ import DashboardChartsClient from "./DashboardChartsClient";
 
 export const dynamic = "force-dynamic";
 
+let lastMaintenanceAt = 0;
+const MAINTENANCE_INTERVAL_MS = 15 * 60 * 1000; // Run trash cleanup & seed check at most every 15 mins
+
 export default async function AdminDashboard() {
   const session = await getSession();
   if (!session) redirect("/admin/login");
@@ -37,7 +40,10 @@ export default async function AdminDashboard() {
   }
 
   const now = new Date();
-  await Promise.all([cleanupTrash(), ensureInitialStaffSeed()]);
+  if (Date.now() - lastMaintenanceAt > MAINTENANCE_INTERVAL_MS) {
+    lastMaintenanceAt = Date.now();
+    await Promise.all([cleanupTrash(), ensureInitialStaffSeed()]);
+  }
 
   const sevenDaysAgo = startOfDay(subDays(now, 6));
   const sixMonthsAgo = startOfMonth(subMonths(now, 5));

@@ -219,7 +219,7 @@ export default function AdminShell({
     return () => {
       cancelled = true;
     };
-  }, [pathname, currentUser]);
+  }, [currentUser?.username]);
 
   useEffect(() => {
     try {

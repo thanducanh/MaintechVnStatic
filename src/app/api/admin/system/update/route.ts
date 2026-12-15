@@ -1,13 +1,18 @@
-import { NextResponse } from "next/server";
-import { execSync, spawn } from "child_process";
+import { NextRequest, NextResponse } from "next/server";
+import { execFile, spawn } from "child_process";
+import { promisify } from "util";
 import fs from "fs";
 import path from "path";
 import { getSession } from "@/actions/auth";
 
 export const dynamic = "force-dynamic";
 
+const execFileAsync = promisify(execFile);
 const LOCK_FILE = path.join(process.cwd(), ".updating.json");
 const LOCK_TTL_MS = 10 * 60 * 1000; // 10 minutes max safety timeout
+const CACHE_TTL_MS = 5 * 60 * 1000; // Cache git check for 5 minutes so ERP stays instant
+
+let cachedCheck: { at: number; payload: any } | null = null;
 
 function isManager(session: any): boolean {
   const u = session?.user;
@@ -35,16 +40,17 @@ function readUpdateLock(): { isUpdating: boolean; stage: string; startedAt?: str
   }
 }
 
-function runGit(cmd: string, timeout = 8000): string {
-  return execSync(cmd, {
+async function runGitAsync(args: string[], timeout = 8000): Promise<string> {
+  const { stdout } = await execFileAsync("git", args, {
     cwd: process.cwd(),
     timeout,
     encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
-  }).trim();
+    windowsHide: true,
+  });
+  return String(stdout || "").trim();
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     const session = await getSession();
     if (!session?.user) {
@@ -64,6 +70,7 @@ export async function GET() {
     }
 
     if (lock.isUpdating) {
+      cachedCheck = null;
       return NextResponse.json({
         supported: true,
         isUpdating: true,
@@ -74,8 +81,13 @@ export async function GET() {
       });
     }
 
+    const fresh = new URL(req.url).searchParams.get("fresh") === "1";
+    if (!fresh && cachedCheck && Date.now() - cachedCheck.at < CACHE_TTL_MS) {
+      return NextResponse.json(cachedCheck.payload);
+    }
+
     try {
-      runGit("git fetch origin main --quiet", 10000);
+      await runGitAsync(["fetch", "origin", "main", "--quiet"], 8000);
     } catch {
       // ignore network timeout when offline
     }
@@ -87,11 +99,13 @@ export async function GET() {
     let latestDate = "";
 
     try {
-      localCommit = runGit("git rev-parse --short HEAD");
-      remoteCommit = runGit("git rev-parse --short origin/main");
-      behindCount = Number(runGit("git rev-list HEAD..origin/main --count")) || 0;
-      latestMessage = runGit("git log origin/main -1 --pretty=%s");
-      latestDate = runGit("git log origin/main -1 --pretty=%cI");
+      [localCommit, remoteCommit, latestMessage, latestDate] = await Promise.all([
+        runGitAsync(["rev-parse", "--short", "HEAD"]),
+        runGitAsync(["rev-parse", "--short", "origin/main"]),
+        runGitAsync(["log", "origin/main", "-1", "--pretty=%s"]),
+        runGitAsync(["log", "origin/main", "-1", "--pretty=%cI"]),
+      ]);
+      behindCount = Number(await runGitAsync(["rev-list", "HEAD..origin/main", "--count"])) || 0;
     } catch {
       return NextResponse.json({
         supported: false,
@@ -101,7 +115,7 @@ export async function GET() {
       });
     }
 
-    return NextResponse.json({
+    const payload = {
       supported: true,
       isUpdating: false,
       stage: "",
@@ -111,7 +125,9 @@ export async function GET() {
       hasUpdate: behindCount > 0,
       latestMessage,
       latestDate,
-    });
+    };
+    cachedCheck = { at: Date.now(), payload };
+    return NextResponse.json(payload);
   } catch (err: any) {
     console.error("GET /api/admin/system/update error:", err);
     return NextResponse.json({ supported: false, isUpdating: false, hasUpdate: false });
@@ -147,9 +163,10 @@ export async function POST() {
 
     let targetCommit = "";
     try {
-      runGit("git fetch origin main --quiet", 10000);
-      targetCommit = runGit("git rev-parse --short origin/main");
+      await runGitAsync(["fetch", "origin", "main", "--quiet"], 8000);
+      targetCommit = await runGitAsync(["rev-parse", "--short", "origin/main"]);
     } catch {}
+    cachedCheck = null;
 
     fs.writeFileSync(
       LOCK_FILE,

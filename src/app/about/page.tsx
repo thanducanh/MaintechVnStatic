@@ -9,7 +9,6 @@ import ContactCTA from "@/components/ContactCTA";
 import CompanyCapabilities from "@/components/CompanyCapabilities";
 import ClientOnly from "@/components/ClientOnly";
 import Link from "next/link";
-import { getPublicExpertTeam } from "@/actions/staff";
 
 import { Metadata } from "next";
 
@@ -74,10 +73,7 @@ export default async function AboutPage() {
         { name: "Trịnh Hoàn Vũ", name_en: "Trinh Hoan Vu", role_vi: "Kỹ sư trưởng", role_en: "Chief Engineer", image: "/uploads/services/1778233643155_TrinhHoanVu_KalmarAsia.png", experience: "Hơn 18 năm kinh nghiệm bảo trì và lắp đặt thiết bị cảng.", specialization: "Cẩu giàn RTG, Mobile Harbour Crane, thiết bị nâng hạ Kalmar & Gottwald.", credentials: [{name:"Kalmar DRF 450-60S5K & DCE 80-45E",year:"2006",image:"/uploads/certificates/certificate-1.png"},{name:"Kalmar Rubber Tyred Gantry Crane",year:"2000",image:"/uploads/certificates/certificate-2.png"},{name:"Gottwald Mobile Harbour Crane Advanced Training",year:"2010",image:"/uploads/certificates/certificate-11.png"},{name:"Krones E-Learning",year:"2015",image:"/uploads/certificates/certificate-6.png"}] },
         { name: "Thân Đức Anh", name_en: "Than Duc Anh", role_vi: "Quản lý Hệ thống & Điều phối Dự án", role_en: "Systems & Project Coordinator", image: "", experience: "Phụ trách hạ tầng mạng, quản trị hệ thống máy chủ, ERP và điều phối tiến độ dự án kỹ thuật.", specialization: "Hạ tầng mạng Cisco (CCNA/CCNP), Quản trị máy chủ Microsoft (MCSA) & Hệ thống ERP.", credentials: [{name:"Cisco Certified Network Associate (CCNA)",issuer:"Cisco",year:""},{name:"Cisco Certified Network Professional (CCNP)",issuer:"Cisco",year:""},{name:"Microsoft Certified Solutions Associate (MCSA)",issuer:"Microsoft",year:""}] },
     ];
-    const dbTeamMembers = await getPublicExpertTeam();
-    const allStaffMembers = dbTeamMembers && dbTeamMembers.length > 0
-        ? dbTeamMembers
-        : (cmsStaffMembers.length > 0 ? cmsStaffMembers : fallbackTeam);
+    const allStaffMembers = cmsStaffMembers.length > 0 ? cmsStaffMembers : fallbackTeam;
     const staffMembers = allStaffMembers;
     const ctaTitle = aboutData?.cta_title || "Sẵn sàng đồng hành cùng Maintech?";
     const ctaLine1 = aboutData?.cta_title_line1 || ctaTitle;

@@ -4,7 +4,6 @@ import Hero from "@/components/Hero";
 import Mission from "@/components/Mission";
 import Services from "@/components/Services";
 import { siteConfig, services as staticServices, products as staticProducts } from "@/data/site-content";
-import { getPublicExpertTeam } from "@/actions/staff";
 
 // Lazy-load below-the-fold sections to reduce initial JS parse/hydration time
 const OurHistory = dynamic(() => import("@/components/OurHistory"));
@@ -52,10 +51,7 @@ export default async function Home() {
         partners = partnerFiles.map((file, index) => ({ id: `sample-partner-${index}`, status: "HIỂN THỊ", order: index, title_vi: "Đối tác Maintech", imageUrl: `/uploads/partners/${file}` }));
     }
 
-    const dbTeamMembers = await getPublicExpertTeam();
-    const expertMembers = dbTeamMembers && dbTeamMembers.length > 0
-        ? dbTeamMembers
-        : (config?.team?.members?.length ? config.team.members : sampleTeam);
+    const expertMembers = config?.team?.members?.length ? config.team.members : sampleTeam;
 
     const showHero = true;
     const showIntro = config ? config.intro?.active !== false : true;

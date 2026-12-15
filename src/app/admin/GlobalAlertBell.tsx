@@ -71,17 +71,14 @@ export default function GlobalAlertBell() {
     }
   };
 
+  // Initial fetch + background 30s polling (no redundant DB hit on every route click)
   useEffect(() => {
     loadAlerts();
-  }, [pathname]);
-
-  // Real-time 15-second background polling while app is visible
-  useEffect(() => {
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") {
         loadAlerts(true);
       }
-    }, 15000);
+    }, 30000);
     const onFocus = () => loadAlerts(true);
     window.addEventListener("focus", onFocus);
     return () => {

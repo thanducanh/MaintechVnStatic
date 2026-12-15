@@ -204,7 +204,7 @@ export function SettingsDropdown({ isManager = false }: { isManager?: boolean })
   const handleCheckUpdate = async () => {
     setCheckingUpdate(true);
     try {
-      const res = await fetch("/api/admin/system/update", { cache: "no-store" });
+      const res = await fetch("/api/admin/system/update?fresh=1", { cache: "no-store" });
       const data = await res.json();
       setUpdateInfo(data);
       if (!data.supported) {
